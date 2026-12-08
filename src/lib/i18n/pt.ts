@@ -34,6 +34,7 @@ export const PT: Record<string, string> = {
   'Set the Dropbox app key in .env.local (see the README).': 'Define a App key do Dropbox em .env.local (vê o README).',
   'Try again': 'Tentar de novo',
   'About XkyMD': 'Sobre o XkyMD',
+  'Source code': 'Código-fonte',
 
   // Choosing what the app opens
   'Could not list this folder. Check your connection and try again.':

@@ -91,6 +91,7 @@
               </button>
               <button class="secondary" onclick={() => app.signOut()}>{app.demo ? t('Leave demo') : t('Sign out')}</button>
             </div>
+            <p class="small muted popover-foot"><a href="/">{t('About XkyMD')}</a> · <a href="https://github.com/xkyriver/xkymd" target="_blank" rel="noopener noreferrer">{t('Source code')}</a></p>
           </div>
         {/if}
       </div>
@@ -123,11 +124,11 @@
         <p>{t('Read your Markdown notes from Dropbox, with Obsidian links, images and callouts.')}</p>
         <button class="primary" onclick={() => app.signIn()}>{t('Sign in with Dropbox')}</button>
         <p class="muted small">{t('Read-only: XkyMD cannot change or delete anything. After signing in you choose whether it opens one folder or your whole Dropbox.')}</p>
-        <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a></p>
+        <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a><a href="https://github.com/xkyriver/xkymd" target="_blank" rel="noopener noreferrer">{t('Source code')}</a></p>
       {:else if app.status === 'no-app-key'}
         <p>{t('This copy of XkyMD has no Dropbox app key yet.')}</p>
         <p class="muted small">{t('Set the Dropbox app key in .env.local (see the README).')}</p>
-        <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a></p>
+        <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a><a href="https://github.com/xkyriver/xkymd" target="_blank" rel="noopener noreferrer">{t('Source code')}</a></p>
       {:else if app.status === 'error'}
         <p class="notice error">{app.error}</p>
         <button class="primary" onclick={() => location.reload()}>{t('Try again')}</button>

@@ -307,6 +307,12 @@ button:disabled {
   flex-wrap: wrap;
 }
 
+.popover-foot {
+  margin-top: 0.75rem !important;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
 .sidebar {
   background: var(--surface);
   border-right: 1px solid var(--border);
