@@ -1,0 +1,192 @@
+import { clearListings, loadListing, saveListing } from './cache'
+import { DemoSource } from './demo/source'
+import { DEMO_ROOT } from './demo/vault'
+import { DropboxSource } from './dropbox/api'
+import { finishSignIn, loadTokens, Session, startSignIn } from './dropbox/auth'
+import { forgetFolds, loadFoldMode, loadRoot, saveFoldMode, saveRoot, type FoldMode } from './settings'
+import { SourceError, type Account, type Source } from './source'
+import { VaultIndex, vaultMarkers } from './vault/index'
+
+const APP_KEY = import.meta.env.VITE_DROPBOX_APP_KEY ?? ''
+const DEMO = new URLSearchParams(location.search).has('demo')
+const RECENT_KEY = DEMO ? 'xkymd.recent.demo' : 'xkymd.recent'
+
+type Status = 'starting' | 'no-app-key' | 'signed-out' | 'choose-root' | 'loading' | 'ready' | 'error'
+
+/** App-wide state: where notes come from, the vault index, and the signed-in account. */
+class AppState {
+  status = $state<Status>('starting')
+  error = $state('')
+  /** Changes whenever the index does, so views that read it re-run. */
+  revision = $state(0)
+  syncing = $state(false)
+  account = $state<Account | null>(null)
+  recent = $state<string[]>(loadRecent())
+  /** When notes open folded. */
+  foldMode = $state<FoldMode>(loadFoldMode())
+  index: VaultIndex | null = null
+  source: Source | null = null
+  /** Set while the user picks a folder although one is already chosen, so they can cancel. */
+  hasRoot = $state(false)
+  private cursor = ''
+  private cacheKey = ''
+  private accountId = ''
+
+  get root(): string {
+    return this.source?.root ?? ''
+  }
+
+  get demo(): boolean {
+    return this.source?.kind === 'demo'
+  }
+
+  async start(): Promise<void> {
+    try {
+      if (DEMO) {
+        this.accountId = 'demo'
+        this.hasRoot = true
+        await this.open(new DemoSource(loadRoot('demo') ?? DEMO_ROOT), '')
+        return
+      }
+      if (!APP_KEY) {
+        this.status = 'no-app-key'
+        return
+      }
+      const tokens = (await finishSignIn(APP_KEY)) ?? loadTokens()
+      if (!tokens) {
+        this.status = 'signed-out'
+        return
+      }
+      this.accountId = tokens.accountId
+      const root = loadRoot(tokens.accountId)
+      const source = new DropboxSource(new Session(APP_KEY, tokens), root ?? '')
+      if (root === null) {
+        // First visit with this account: ask what the app may open.
+        this.source = source
+        this.loadAccount()
+        this.status = 'choose-root'
+        return
+      }
+      this.hasRoot = true
+      await this.open(source, `dropbox:${tokens.accountId}:${root}`)
+    } catch (e) {
+      this.fail(e)
+    }
+  }
+
+  signIn(): Promise<void> {
+    return startSignIn(APP_KEY)
+  }
+
+  /** Shows the folder choice again; the app keeps running behind it until the user saves. */
+  changeRoot(): void {
+    this.error = ''
+    this.status = 'choose-root'
+  }
+
+  cancelChangeRoot(): void {
+    this.status = 'ready'
+  }
+
+  /** Saves the user's choice ('' = whole Dropbox) and starts again with it. */
+  async chooseRoot(root: string): Promise<void> {
+    saveRoot(this.accountId, root)
+    await clearListings()
+    location.replace(this.demo ? '/app/?demo' : '/app/')
+  }
+
+  setFoldMode(mode: FoldMode): void {
+    this.foldMode = mode
+    saveFoldMode(mode)
+  }
+
+  private loadAccount(): void {
+    this.source?.account().then((a) => (this.account = a), () => {})
+  }
+
+  async signOut(): Promise<void> {
+    await this.source?.signOut()
+    await clearListings()
+    localStorage.removeItem(RECENT_KEY)
+    forgetFolds()
+    location.assign('/app/')
+  }
+
+  private async open(source: Source, cacheKey: string): Promise<void> {
+    this.source = source
+    this.cacheKey = cacheKey
+    const cached = cacheKey ? await loadListing(cacheKey) : undefined
+    if (cached) {
+      this.index = new VaultIndex(source.root, [...cached.entries, ...vaultMarkers(cached.vaults)])
+      this.cursor = cached.cursor
+      this.revision++
+      this.status = 'ready'
+    } else {
+      this.status = 'loading'
+    }
+    this.loadAccount()
+    await this.sync()
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') void this.sync()
+    })
+  }
+
+  /** Fetches what changed in Dropbox since the last listing. */
+  async sync(): Promise<void> {
+    if (!this.source || this.syncing) return
+    this.syncing = true
+    try {
+      const listing = await this.source.list(this.cursor || undefined)
+      if (listing.reset || !this.index) this.index = new VaultIndex(this.source.root, listing.changes)
+      else this.index.apply(listing.changes)
+      const changed = listing.reset || listing.changes.length > 0
+      this.cursor = listing.cursor
+      if (changed) this.revision++
+      this.status = 'ready'
+      if (this.cacheKey && changed) {
+        await saveListing(this.cacheKey, {
+          cursor: this.cursor,
+          entries: [...this.index.entries()],
+          vaults: this.index.vaultFolders(),
+        })
+      }
+    } catch (e) {
+      if (this.status !== 'ready' && e instanceof SourceError && e.kind === 'not-found') {
+        // The chosen folder was moved or deleted: ask again.
+        this.error = e.message
+        this.hasRoot = false
+        this.status = 'choose-root'
+      } else if (this.status !== 'ready' || (e instanceof SourceError && e.kind === 'signed-out')) {
+        // With a cached index the app still works; say nothing about a failed refresh.
+        this.fail(e)
+      }
+    } finally {
+      this.syncing = false
+    }
+  }
+
+  fail(e: unknown): void {
+    if (e instanceof SourceError && e.kind === 'signed-out') {
+      this.status = 'signed-out'
+      return
+    }
+    console.error(e)
+    this.error = e instanceof Error ? e.message : String(e)
+    this.status = 'error'
+  }
+
+  remember(path: string): void {
+    this.recent = [path, ...this.recent.filter((p) => p !== path)].slice(0, 20)
+    localStorage.setItem(RECENT_KEY, JSON.stringify(this.recent))
+  }
+}
+
+function loadRecent(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]')
+  } catch {
+    return []
+  }
+}
+
+export const app = new AppState()

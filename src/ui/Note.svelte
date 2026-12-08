@@ -1,0 +1,240 @@
+<script lang="ts" module>
+  // Notes already read in this tab, by path, so going back is instant.
+  // A newer revision in the index makes the copy stale.
+  const texts = new Map<string, { rev?: string; text: string }>()
+</script>
+
+<script lang="ts">
+  import { untrack } from 'svelte'
+  import { app } from '../lib/app.svelte'
+  import { locale, t } from '../lib/i18n/index.svelte'
+  import { enhance, sanitize } from '../lib/markdown/dom'
+  import { clipCode, foldSections, openIds, openTo, restoreOpen, showLevel } from '../lib/markdown/fold'
+  import { isLongNote, loadFolds, saveFolds } from '../lib/settings'
+  import { noteHref, render, type Rendered } from '../lib/markdown/render'
+  import { SourceError } from '../lib/source'
+  import { dirname, lower, stripExtension } from '../lib/vault/paths'
+  import ImageViewer from './ImageViewer.svelte'
+  import { openFolders, setOpen } from './Tree.svelte'
+
+  let { path, heading }: { path: string; heading: string } = $props()
+
+  let text = $state<string | null>(null)
+  let problem = $state('')
+  let body = $state<HTMLElement>()
+  /** How deep the note's foldable sections go; 0 hides the fold toolbar. */
+  let depth = $state(0)
+  /** The image open in the full-screen viewer, if any. */
+  let viewing = $state<{ src: string; name: string } | null>(null)
+  const levels = $derived(Array.from({ length: Math.min(depth, 4) - 1 }, (_, i) => i + 2))
+
+  const entry = $derived.by(() => {
+    void app.revision
+    return app.index?.get(path)
+  })
+  const noteKey = $derived(lower(entry?.path ?? path))
+
+  const rendered: Rendered | null = $derived.by(() => {
+    void app.revision
+    if (text === null || !app.index) return null
+    return render(text, { from: entry?.path ?? path, index: app.index })
+  })
+  const html = $derived(rendered ? sanitize(rendered.html) : '')
+  const toc = $derived(rendered?.headings.filter((h) => h.level <= 3) ?? [])
+
+  const crumbs = $derived.by(() => {
+    const shown = (entry?.path ?? path).slice(app.root.length).split('/').filter(Boolean)
+    return shown.slice(0, -1)
+  })
+  const title = $derived(stripExtension((entry?.path ?? path).split('/').pop() ?? ''))
+  const modified = $derived(entry?.modified ? new Date(entry.modified).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
+  const dropboxUrl = $derived(
+    app.demo ? '' : `https://www.dropbox.com/home${encodeURI(dirname(entry?.path ?? path))}?preview=${encodeURIComponent(title)}.md`,
+  )
+
+  // Load the note when the path changes or Dropbox has a newer revision.
+  $effect(() => {
+    const p = path
+    const rev = entry?.rev
+    const cached = texts.get(lower(p))
+    problem = ''
+    viewing = null
+    if (cached && (!rev || cached.rev === rev)) {
+      text = cached.text
+    } else {
+      if (!cached) text = null
+      app.source
+        ?.read(p)
+        .then((blob) => blob.text())
+        .then((t) => {
+          texts.set(lower(p), { rev, text: t })
+          if (p === path) text = t
+        })
+        .catch((e) => {
+          if (p !== path) return
+          if (e instanceof SourceError && e.kind === 'signed-out') app.fail(e)
+          problem = e instanceof SourceError ? e.message : t('This note could not be opened.')
+          console.error(e)
+        })
+    }
+    untrack(() => {
+      app.remember(entry?.path ?? p)
+      // Show where the note is in the tree.
+      for (let d = dirname(p); d.length > app.root.length; d = dirname(d)) if (!openFolders[lower(d)]) setOpen(lower(d), true)
+    })
+  })
+
+  // After each render: callouts and tasks, folding, then images from Dropbox.
+  $effect(() => {
+    if (!body || !html) return
+    body.innerHTML = html
+    enhance(body)
+    clipCode(body)
+    const el = body
+    untrack(() => {
+      depth = foldSections(el)
+      const saved = loadFolds(noteKey)
+      if (saved) restoreOpen(el, saved)
+      else if (app.foldMode === 'always' || (app.foldMode === 'long' && isLongNote(text ?? ''))) showLevel(el, 1)
+    })
+    // Images open in the viewer, from the keyboard too.
+    for (const img of body.querySelectorAll('img')) if (!img.closest('a')) img.tabIndex = 0
+    const urls: string[] = []
+    for (const img of body.querySelectorAll<HTMLImageElement>('img[data-path]')) {
+      app.source
+        ?.read(img.dataset.path!)
+        .then((blob) => {
+          const url = URL.createObjectURL(blob)
+          urls.push(url)
+          img.src = url
+        })
+        .catch(() => img.classList.add('missing'))
+    }
+    return () => urls.forEach((u) => URL.revokeObjectURL(u))
+  })
+
+  // Scroll to the heading in the address, or to the top of a new note.
+  $effect(() => {
+    if (!body || !html) return
+    const target = heading ? body.ownerDocument.getElementById(heading) : null
+    if (target) {
+      openTo(target)
+      target.scrollIntoView()
+    } else {
+      body.closest('main')?.scrollTo(0, 0)
+    }
+  })
+
+  /** Remembers the open sections once the user has folded or unfolded something. */
+  function remember() {
+    if (body) saveFolds(noteKey, openIds(body))
+  }
+
+  function level(n: number) {
+    if (!body) return
+    showLevel(body, n)
+    remember()
+    body.closest('main')?.scrollTo({ top: 0 })
+  }
+
+  /** Opens a note image in the viewer (not one inside a link: the link wins). */
+  function view(target: HTMLElement): boolean {
+    if (!(target instanceof HTMLImageElement) || !target.naturalWidth || target.closest('a')) return false
+    const name = target.dataset.path?.split('/').pop() || target.alt || t('Image')
+    viewing = { src: target.currentSrc, name }
+    return true
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    if ((event.key === 'Enter' || event.key === ' ') && view(event.target as HTMLElement)) event.preventDefault()
+  }
+
+  async function onclick(event: MouseEvent) {
+    const target = event.target as HTMLElement
+    if (view(target)) return
+    const a = target.closest('a')
+    if (!a) {
+      // A section was folded or unfolded: the browser does it after this handler.
+      if (target.closest('summary')?.parentElement?.classList.contains('fold')) setTimeout(remember)
+      return
+    }
+    if (a.dataset.file) {
+      event.preventDefault()
+      try {
+        window.open(await app.source!.link(a.dataset.file), '_blank', 'noopener')
+      } catch (e) {
+        problem = e instanceof SourceError ? e.message : t('That file could not be opened.')
+      }
+    } else if (a.getAttribute('href')?.startsWith('#/view?') && a.getAttribute('href') === location.hash) {
+      // Same note and heading: hashchange will not fire, so scroll here.
+      event.preventDefault()
+      const el = heading ? body?.ownerDocument.getElementById(heading) : null
+      if (el) {
+        openTo(el)
+        el.scrollIntoView({ behavior: 'smooth' })
+      }
+    }
+  }
+</script>
+
+<svelte:head><title>{title} · XkyMD</title></svelte:head>
+
+<div class="note-layout">
+  <article class="note">
+    <header class="note-head">
+      {#if crumbs.length}
+        <nav class="crumbs" aria-label={t('Folder')}>
+          {#each crumbs as c, i (i)}<span>{c}</span>{/each}
+        </nav>
+      {/if}
+      <div class="meta">
+        {#if modified}<span>{t('Changed {date}', { date: modified })}</span>{/if}
+        {#if dropboxUrl}<a href={dropboxUrl} target="_blank" rel="noopener noreferrer">{t('Open in Dropbox')}</a>{/if}
+      </div>
+    </header>
+
+    {#if problem}
+      <p class="notice error">{problem}</p>
+    {/if}
+
+    {#if rendered?.properties.length}
+      <dl class="properties">
+        {#each rendered.properties as [key, value] (key)}
+          <dt>{key}</dt>
+          <dd>{#if /^https?:\/\//.test(value)}<a href={value} target="_blank" rel="noopener noreferrer">{value}</a>{:else}{value}{/if}</dd>
+        {/each}
+      </dl>
+    {/if}
+
+    {#if depth > 0}
+      <div class="fold-bar" role="toolbar" aria-label={t('Folding')}>
+        <button type="button" onclick={() => level(1)}>{t('Fold all')}</button>
+        {#each levels as n (n)}
+          <button type="button" onclick={() => level(n)}>{t('Level {n}', { n })}</button>
+        {/each}
+        <button type="button" onclick={() => level(Infinity)}>{t('Unfold all')}</button>
+      </div>
+    {/if}
+
+    {#if text === null && !problem}
+      <p class="muted loading">{t('Opening {title}…', { title })}</p>
+    {/if}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="markdown" bind:this={body} {onclick} {onkeydown}></div>
+  </article>
+
+  {#if toc.length > 2}
+    <aside class="toc" aria-label={t('On this page')}>
+      <p class="toc-title">{t('On this page')}</p>
+      <ul>
+        {#each toc as h (h.id)}
+          <li class="level-{h.level}"><a href={noteHref(entry?.path ?? path, h.id)}>{h.text}</a></li>
+        {/each}
+      </ul>
+    </aside>
+  {/if}
+</div>
+
+{#if viewing}
+  <ImageViewer src={viewing.src} name={viewing.name} onclose={() => (viewing = null)} />
+{/if}

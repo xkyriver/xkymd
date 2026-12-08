@@ -1,0 +1,142 @@
+<script lang="ts">
+  import { app } from './lib/app.svelte'
+  import { go, router, searchHref } from './lib/router.svelte'
+  import { i18n, LANGS, setLang, t, type Lang } from './lib/i18n/index.svelte'
+  import type { FoldMode } from './lib/settings'
+  import Home from './ui/Home.svelte'
+  import Note from './ui/Note.svelte'
+  import RootChoice from './ui/RootChoice.svelte'
+  import Search from './ui/Search.svelte'
+  import Tree from './ui/Tree.svelte'
+
+  app.start()
+
+  let query = $state(router.route.view === 'search' ? router.route.query : '')
+  let menuOpen = $state(false)
+  let accountOpen = $state(false)
+
+  const current = $derived(router.route.view === 'note' ? router.route.path : '')
+
+  // Close the drawer on small screens once a note is chosen,
+  // and empty the search box once the search page is left.
+  $effect(() => {
+    if (router.route.view !== 'search') query = ''
+    menuOpen = false
+  })
+
+  function onSearch(event: Event) {
+    event.preventDefault()
+    if (query.trim()) go(searchHref(query.trim()), router.route.view === 'search')
+  }
+
+  function onKey(event: KeyboardEvent) {
+    if ((event.key === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !isTyping(event))) {
+      event.preventDefault()
+      document.getElementById('search')?.focus()
+    }
+  }
+
+  function isTyping(event: KeyboardEvent): boolean {
+    const t = event.target as HTMLElement
+    return t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)
+  }
+</script>
+
+<svelte:window onkeydown={onKey} />
+
+{#if app.status === 'choose-root'}
+  <RootChoice />
+{:else if app.status === 'ready'}
+  <div class="shell" class:menu-open={menuOpen}>
+    <header class="topbar">
+      <button class="icon-button menu-toggle" aria-label={t('Folders')} aria-expanded={menuOpen} onclick={() => (menuOpen = !menuOpen)}>
+        <span class="burger" aria-hidden="true"></span>
+      </button>
+      <a class="brand" href="#/"><img src="/favicon.svg" alt="" width="24" height="24" /><span>XkyMD</span></a>
+      <form class="search" role="search" onsubmit={onSearch}>
+        <input id="search" type="search" placeholder={t('Search notes  ( / )')} autocomplete="off" bind:value={query} oninput={onSearch} />
+      </form>
+      <div class="account">
+        <button class="icon-button" class:syncing={app.syncing} aria-label={t('Account')} aria-expanded={accountOpen} onclick={() => (accountOpen = !accountOpen)}>
+          <span class="avatar">{(app.account?.name ?? '?').charAt(0)}</span>
+        </button>
+        {#if accountOpen}
+          <div class="popover" role="dialog" aria-label={t('Account')}>
+            {#if app.demo}
+              <p><strong>{t('Demo vault')}</strong></p>
+              <p class="muted">{t('built into XkyMD')}</p>
+            {:else}
+              <p><strong>{app.account?.name ?? 'Dropbox'}</strong></p>
+              {#if app.account?.email}<p class="muted">{app.account.email}</p>{/if}
+            {/if}
+            <p class="muted">{t('Opens {root} · read-only', { root: app.root || t('the whole Dropbox') })}</p>
+            <label class="setting">
+              <span>{t('Open notes folded')}</span>
+              <select value={app.foldMode} onchange={(e) => app.setFoldMode(e.currentTarget.value as FoldMode)}>
+                <option value="long">{t('Long notes only')}</option>
+                <option value="always">{t('Always')}</option>
+                <option value="never">{t('Never')}</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>{t('Language')}</span>
+              <select value={i18n.lang} onchange={(e) => setLang(e.currentTarget.value as Lang)}>
+                {#each LANGS as l (l.value)}<option value={l.value}>{l.label}</option>{/each}
+              </select>
+            </label>
+            <div class="popover-actions">
+              <button class="secondary" onclick={() => { accountOpen = false; app.changeRoot() }}>{t('Change folder')}</button>
+              <button class="secondary" onclick={() => { accountOpen = false; app.sync() }} disabled={app.syncing}>
+                {app.syncing ? t('Checking…') : t('Check for changes')}
+              </button>
+              <button class="secondary" onclick={() => app.signOut()}>{app.demo ? t('Leave demo') : t('Sign out')}</button>
+            </div>
+          </div>
+        {/if}
+      </div>
+    </header>
+
+    <nav class="sidebar" aria-label={t('Notes')}>
+      <Tree dir={app.root} {current} />
+    </nav>
+    <button class="scrim" aria-label={t('Close folders')} tabindex="-1" onclick={() => (menuOpen = false)}></button>
+
+    <main>
+      {#if router.route.view === 'note'}
+        <Note path={router.route.path} heading={router.route.heading} />
+      {:else if router.route.view === 'search'}
+        <Search query={router.route.query} />
+      {:else}
+        <Home />
+      {/if}
+    </main>
+  </div>
+{:else}
+  <div class="welcome">
+    <div class="card">
+      <img src="/favicon.svg" alt="" width="56" height="56" />
+      <h1>XkyMD</h1>
+      {#if app.status === 'starting' || app.status === 'loading'}
+        <p class="muted">{app.status === 'loading' ? t('Reading your notes from Dropbox…') : t('Starting…')}</p>
+        <div class="spinner" aria-hidden="true"></div>
+      {:else if app.status === 'signed-out'}
+        <p>{t('Read your Markdown notes from Dropbox, with Obsidian links, images and callouts.')}</p>
+        <button class="primary" onclick={() => app.signIn()}>{t('Sign in with Dropbox')}</button>
+        <p class="muted small">{t('Read-only: XkyMD cannot change or delete anything. After signing in you choose whether it opens one folder or your whole Dropbox.')}</p>
+        <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a></p>
+      {:else if app.status === 'no-app-key'}
+        <p>{t('This copy of XkyMD has no Dropbox app key yet.')}</p>
+        <p class="muted small">{t('Set the Dropbox app key in .env.local (see the README).')}</p>
+        <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a></p>
+      {:else if app.status === 'error'}
+        <p class="notice error">{app.error}</p>
+        <button class="primary" onclick={() => location.reload()}>{t('Try again')}</button>
+      {/if}
+      <nav class="lang-switch small" aria-label={t('Language')}>
+        {#each LANGS as l (l.value)}
+          <button class="link" aria-pressed={i18n.lang === l.value} onclick={() => setLang(l.value)}>{l.label}</button>
+        {/each}
+      </nav>
+    </div>
+  </div>
+{/if}
