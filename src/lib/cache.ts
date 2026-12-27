@@ -5,6 +5,9 @@ import type { Entry } from './vault/index'
 
 const DB = 'xkymd'
 const STORE = 'listing'
+// 2: listings saved before could miss notes (a folder reported again lost its
+// contents), so they are dropped and fetched whole once.
+const VERSION = 2
 
 export interface CachedListing {
   cursor: string
@@ -15,8 +18,11 @@ export interface CachedListing {
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 1)
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE)
+    const req = indexedDB.open(DB, VERSION)
+    req.onupgradeneeded = () => {
+      if (req.result.objectStoreNames.contains(STORE)) req.result.deleteObjectStore(STORE)
+      req.result.createObjectStore(STORE)
+    }
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
   })

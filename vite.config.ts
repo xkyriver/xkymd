@@ -20,6 +20,8 @@ export default defineConfig({
       },
     },
   },
+  // Tests mount components, which needs Svelte's browser build.
+  resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
   test: {
     include: ['src/**/*.test.ts'],
   },

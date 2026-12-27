@@ -105,6 +105,31 @@ describe('VaultIndex', () => {
     expect(v.resolveWikilink('Monitoring', '/PKM/IT/People/Sam Rivera.md')?.path).toBe('/PKM/Personal/Monitoring.md')
   })
 
+  it('keeps what is inside a folder that Dropbox reports again', () => {
+    const v = vault()
+    const size = v.size
+    v.apply([folder('/PKM/IT')])
+    expect(v.size).toBe(size)
+    expect(v.isVault('/PKM/IT')).toBe(true)
+    expect(v.resolveWikilink('Sam Rivera', '/PKM/IT/Monitoring.md')?.path).toBe('/PKM/IT/People/Sam Rivera.md')
+  })
+
+  it('replaces a file with its newer version, once', () => {
+    const v = vault()
+    const size = v.size
+    v.apply([{ ...file('/PKM/IT/monitoring.md'), rev: '2' } as Change])
+    expect(v.size).toBe(size)
+    expect(v.get('/PKM/IT/Monitoring.md')).toMatchObject({ rev: '2' })
+    expect(v.searchNames('monitoring')).toHaveLength(3)
+  })
+
+  it('drops the contents of a folder replaced by a file', () => {
+    const v = vault()
+    v.apply([folder('/PKM/IT/Old'), file('/PKM/IT/Old')])
+    expect(v.get('/PKM/IT/Old')?.kind).toBe('file')
+    expect(v.get('/PKM/IT/Old/Monitoring.md')).toBeUndefined()
+  })
+
   it('rebuilds vaults from a cache', () => {
     const v = vault()
     const copy = new VaultIndex('/PKM', [...v.entries(), ...vaultMarkers(v.vaultFolders())])

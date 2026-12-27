@@ -62,36 +62,55 @@ export class VaultIndex {
       } else if (basename(change.path) === VAULT_MARKER && change.kind === 'folder') {
         this.vaults.add(lower(dirname(change.path)))
       } else if (!hidden) {
-        this.remove(change.path)
-        this.byKey.set(lower(change.path), change)
-        if (change.kind === 'file') {
-          const name = lower(change.name)
-          const list = this.byName.get(name)
-          if (list) list.push(change)
-          else this.byName.set(name, [change])
-        }
+        this.put(change)
       }
     }
     this.childCache.clear()
     this.noteDirs = null
   }
 
+  /**
+   * Adds an entry or replaces the one at its path. Dropbox can report a folder
+   * it already listed without listing its contents again, so a folder keeps
+   * what is inside it; only a file taking a folder's place removes that.
+   */
+  private put(entry: Entry): void {
+    const key = lower(entry.path)
+    const old = this.byKey.get(key)
+    if (old?.kind === 'file') this.forget(key, old)
+    else if (old && entry.kind === 'file') this.remove(entry.path)
+    this.byKey.set(key, entry)
+    if (entry.kind === 'file') {
+      const name = lower(entry.name)
+      const list = this.byName.get(name)
+      if (list) list.push(entry)
+      else this.byName.set(name, [entry])
+    }
+  }
+
+  /** Removes one entry, not what is inside it. */
+  private forget(key: string, entry: Entry): void {
+    this.byKey.delete(key)
+    if (entry.kind !== 'file') return
+    const name = lower(entry.name)
+    const list = this.byName.get(name)?.filter((e) => e !== entry)
+    if (list?.length) this.byName.set(name, list)
+    else this.byName.delete(name)
+  }
+
   /** Removes a path and, if it is a folder, everything inside it. */
   private remove(path: string): void {
     const key = lower(path)
+    const old = this.byKey.get(key)
+    if (old?.kind === 'file') {
+      // Nothing inside a file: skip the search through every path.
+      this.forget(key, old)
+      return
+    }
     this.vaults.delete(key)
     if (basename(key) === VAULT_MARKER) this.vaults.delete(dirname(key))
-    for (const k of [...this.byKey.keys()]) {
-      if (k === key || k.startsWith(key + '/')) {
-        const entry = this.byKey.get(k)!
-        this.byKey.delete(k)
-        if (entry.kind === 'file') {
-          const name = lower(entry.name)
-          const list = this.byName.get(name)?.filter((e) => e !== entry)
-          if (list?.length) this.byName.set(name, list)
-          else this.byName.delete(name)
-        }
-      }
+    for (const [k, entry] of [...this.byKey]) {
+      if (k === key || k.startsWith(key + '/')) this.forget(k, entry)
     }
     for (const v of [...this.vaults]) if (v.startsWith(key + '/')) this.vaults.delete(v)
   }

@@ -20,18 +20,24 @@
     void query
     inside = null
     problem = ''
+    searching = false
   })
 
   async function searchInside() {
+    // The answer may arrive after the user typed something else: drop it then.
+    const asked = query
     searching = true
     problem = ''
     try {
-      inside = (await app.source!.searchContent(query)).filter((e) => !byName.some((n) => n.path === e.path))
+      const found = await app.source!.searchContent(asked)
+      if (asked !== query) return
+      inside = found.filter((e) => !byName.some((n) => n.path === e.path))
     } catch (e) {
+      if (asked !== query) return
       problem = t('Dropbox search did not answer. Try again in a moment.')
       console.error(e)
     } finally {
-      searching = false
+      if (asked === query) searching = false
     }
   }
 
