@@ -1,0 +1,17 @@
+# Changelog
+
+Versions follow `major.minor.patch`: minor for something new, patch for fixes.
+
+## 0.2.0 (2026-12-27)
+
+- The account menu shows the version, and an open app offers a button when a newer one is published
+- Notes can be kept in the browser to read offline
+- Embedded notes show in place
+- Images load as they come near the screen; SVG images from Dropbox show
+- Text between `%%` marks (Obsidian comments) is hidden
+- Vaults on the home page open their folder in the tree
+- Folders reported again by Dropbox keep their notes, and search never shows an older answer
+
+## 0.1.0
+
+- First public version

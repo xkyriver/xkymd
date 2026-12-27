@@ -4,6 +4,8 @@
   import { noteHref } from '../lib/markdown/render'
   import { basename, dirname, stripExtension } from '../lib/vault/paths'
 
+  let { showFolder }: { showFolder: (path: string) => void } = $props()
+
   const recent = $derived.by(() => {
     void app.revision
     return app.recent.map((p) => app.index?.get(p)).filter((e) => e !== undefined).slice(0, 12)
@@ -51,7 +53,11 @@
   {#if vaults.length}
     <h2>{t('Vaults')}</h2>
     <ul class="chips">
-      {#each vaults as v (v)}<li>{v.slice(app.root.length).replace(/^\//, '') || basename(v)}</li>{/each}
+      {#each vaults as v (v)}
+        {const name = $derived(v.slice(app.root.length).replace(/^\//, '') || basename(v))}
+        <!-- A vault without notes is not in the tree. -->
+        <li>{#if app.index?.hasNotes(v)}<button onclick={() => showFolder(v)}>{name}</button>{:else}<span>{name}</span>{/if}</li>
+      {/each}
     </ul>
   {/if}
 </section>

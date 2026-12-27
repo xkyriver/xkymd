@@ -1,5 +1,5 @@
 import MarkdownIt from 'markdown-it'
-import type { Env as MdEnv, StateCore, StateInline, Token } from 'markdown-it'
+import type { Env as MdEnv, StateBlock, StateCore, StateInline, Token } from 'markdown-it'
 import mark from 'markdown-it-mark'
 import { highlight } from './highlight'
 import { decodeRef, isImage, isMarkdown } from '../vault/paths'
@@ -84,6 +84,8 @@ md.use(mark)
 md.inline.ruler.before('link', 'wikilink', wikilinkRule)
 md.inline.ruler.before('emphasis', 'tag', tagRule)
 md.core.ruler.push('heading_ids', headingIds)
+md.block.ruler.before('fence', 'comment', commentBlock, { alt: ['paragraph', 'blockquote', 'list'] })
+md.inline.ruler.before('emphasis', 'comment', commentRule)
 
 md.renderer.rules.wikilink = (tokens, i, _o, env) => renderWikilink(tokens[i], (env as Env).ctx)
 md.renderer.rules.tag = (tokens, i) => `<span class="tag">#${md.utils.escapeHtml(tokens[i].content)}</span>`
@@ -207,6 +209,36 @@ function renderWikilink(token: Token, ctx: LinkContext): string {
   const part = hashAt < 0 ? '' : ref.slice(hashAt + 1).trim()
   const embed = token.meta?.embed && !file ? ` data-embed="${esc(entry.path)}" data-part="${esc(part)}"` : ''
   return `<a class="${cls}" href="${esc(href)}"${file}${embed}>${esc(label)}</a>`
+}
+
+// %%comments%%, which Obsidian hides: inside a line, or a block of lines that
+// starts and ends with %%. One that is never closed stays visible.
+
+function commentRule(state: StateInline): boolean {
+  if (!state.src.startsWith('%%', state.pos)) return false
+  const close = state.src.indexOf('%%', state.pos + 2)
+  if (close < 0) return false
+  state.pos = close + 2
+  return true
+}
+
+function commentBlock(state: StateBlock, start: number, end: number, silent: boolean): boolean {
+  if (state.sCount[start] - state.blkIndent >= 4) return false
+  let from = state.bMarks[start] + state.tShift[start]
+  if (!state.src.startsWith('%%', from)) return false
+  from += 2
+  for (let line = start; line < end; line++) {
+    const eol = state.eMarks[line]
+    const close = state.src.slice(from, eol).indexOf('%%')
+    if (close >= 0) {
+      // Text after the comment is a paragraph, where commentRule applies.
+      if (state.src.slice(from + close + 2, eol).trim()) return false
+      if (!silent) state.line = line + 1
+      return true
+    }
+    if (line + 1 < end) from = state.bMarks[line + 1]
+  }
+  return false
 }
 
 // #tags: a '#' at the start or after a space, followed by letters, digits, _ - /,

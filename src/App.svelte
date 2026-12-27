@@ -1,13 +1,18 @@
 <script lang="ts">
+  import { tick } from 'svelte'
   import { app } from './lib/app.svelte'
   import { go, router, searchHref } from './lib/router.svelte'
   import { i18n, LANGS, setLang, t, type Lang } from './lib/i18n/index.svelte'
   import type { FoldMode } from './lib/settings'
+  import { updates } from './lib/update.svelte'
+  import { dirname, lower } from './lib/vault/paths'
   import Home from './ui/Home.svelte'
   import Note from './ui/Note.svelte'
   import RootChoice from './ui/RootChoice.svelte'
   import Search from './ui/Search.svelte'
-  import Tree from './ui/Tree.svelte'
+  import Tree, { setOpen } from './ui/Tree.svelte'
+
+  const VERSION = __APP_VERSION__
 
   app.start()
 
@@ -23,6 +28,18 @@
     if (router.route.view !== 'search') query = ''
     menuOpen = false
   })
+
+  /** Opens a folder in the tree and brings it into view. */
+  async function showFolder(path: string) {
+    for (let d = path; d.length > app.root.length; d = dirname(d)) setOpen(lower(d), true)
+    menuOpen = true
+    await tick()
+    const rows = [...document.querySelectorAll<HTMLElement>('.sidebar .row')]
+    // The folder the app opens has no row of its own: go to the top of the tree.
+    const row = rows.find((el) => el.dataset.folder === lower(path)) ?? rows[0]
+    row?.scrollIntoView({ block: 'start' })
+    row?.focus({ preventScroll: true })
+  }
 
   function onSearch(event: Event) {
     event.preventDefault()
@@ -47,7 +64,7 @@
 {#if app.status === 'choose-root'}
   <RootChoice />
 {:else if app.status === 'ready'}
-  <div class="shell" class:menu-open={menuOpen}>
+  <div class={['shell', { 'menu-open': menuOpen }]}>
     <header class="topbar">
       <button class="icon-button menu-toggle" aria-label={t('Folders')} aria-expanded={menuOpen} onclick={() => (menuOpen = !menuOpen)}>
         <span class="burger" aria-hidden="true"></span>
@@ -57,7 +74,7 @@
         <input id="search" type="search" placeholder={t('Search notes  ( / )')} autocomplete="off" bind:value={query} oninput={onSearch} />
       </form>
       <div class="account">
-        <button class="icon-button" class:syncing={app.syncing} aria-label={t('Account')} aria-expanded={accountOpen} onclick={() => (accountOpen = !accountOpen)}>
+        <button class={['icon-button', { syncing: app.syncing }]} aria-label={t('Account')} aria-expanded={accountOpen} onclick={() => (accountOpen = !accountOpen)}>
           <span class="avatar">{(app.account?.name ?? '?').charAt(0)}</span>
         </button>
         {#if accountOpen}
@@ -98,7 +115,7 @@
               </button>
               <button class="secondary" onclick={() => app.signOut()}>{app.demo ? t('Leave demo') : t('Sign out')}</button>
             </div>
-            <p class="small muted popover-foot"><a href="/">{t('About XkyMD')}</a> · <a href="https://github.com/xkyriver/xkymd" target="_blank" rel="noopener noreferrer">{t('Source code')}</a></p>
+            <p class="small muted popover-foot"><a href="/">{t('About XkyMD')}</a> · <a href="https://github.com/xkyriver/xkymd" target="_blank" rel="noopener noreferrer">{t('Source code')}</a> · <a href="https://github.com/xkyriver/xkymd/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">{t('Version {version}', { version: VERSION })}</a></p>
           </div>
         {/if}
       </div>
@@ -110,6 +127,12 @@
     <button class="scrim" aria-label={t('Close folders')} tabindex="-1" onclick={() => (menuOpen = false)}></button>
 
     <main>
+      {#if updates.available}
+        <div class="update" role="status">
+          <span>{updates.available.version === VERSION ? t('A new version of XkyMD is available.') : t('XkyMD {version} is available.', { version: updates.available.version })}</span>
+          <button class="primary" onclick={() => location.reload()}>{t('Update')}</button>
+        </div>
+      {/if}
       {#if app.offline && !app.demo}
         <p class="offline" role="status">{app.keepOffline ? t('Offline: showing the notes kept in this browser.') : t('Offline: notes cannot be opened until Dropbox answers.')}</p>
       {/if}
@@ -118,7 +141,7 @@
       {:else if router.route.view === 'search'}
         <Search query={router.route.query} />
       {:else}
-        <Home />
+        <Home {showFolder} />
       {/if}
     </main>
   </div>

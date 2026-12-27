@@ -114,6 +114,12 @@ export const PT: Record<string, string> = {
   'Offline: notes cannot be opened until Dropbox answers.': 'Sem ligação: não é possível abrir notas até o Dropbox responder.',
   'You are offline, and this file is not kept in this browser.': 'Estás sem ligação e este ficheiro não está guardado neste browser.',
 
+  // Version
+  'Version {version}': 'Versão {version}',
+  'XkyMD {version} is available.': 'O XkyMD {version} já está disponível.',
+  'A new version of XkyMD is available.': 'Há uma nova versão do XkyMD.',
+  Update: 'Atualizar',
+
   // Errors
   'Sign in to Dropbox again.': 'Entra de novo no Dropbox.',
   'Could not reach Dropbox. Check your connection.': 'Não foi possível contactar o Dropbox. Verifica a ligação.',

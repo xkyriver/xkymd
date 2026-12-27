@@ -24,15 +24,15 @@
   })
 </script>
 
-<ul class="tree" class:nested={depth > 0}>
+<ul class={['tree', { nested: depth > 0 }]}>
   {#each items as entry (entry.path)}
-    {@const key = lower(entry.path)}
+    {const key = $derived(lower(entry.path))}
     {#if entry.kind === 'folder'}
-      {@const open = !!openFolders[key]}
+      {const open = $derived(!!openFolders[key])}
       <li>
         <button
-          class="row folder"
-          class:vault={app.index?.isVault(entry.path)}
+          class={['row folder', { vault: app.index?.isVault(entry.path) }]}
+          data-folder={key}
           aria-expanded={open}
           onclick={() => setOpen(key, !open)}
         >
@@ -45,7 +45,7 @@
       </li>
     {:else}
       <li>
-        <a class="row note" class:current={key === lower(current)} href={noteHref(entry.path)}>
+        <a class={['row note', { current: key === lower(current) }]} href={noteHref(entry.path)}>
           <span class="label">{stripExtension(entry.name)}</span>
         </a>
       </li>

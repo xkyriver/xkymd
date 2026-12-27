@@ -3,7 +3,14 @@ import { defineConfig } from 'vitest/config'
 import pkg from './package.json' with { type: 'json' }
 
 export default defineConfig({
-  plugins: [svelte()],
+  plugins: [
+    svelte(),
+    // An open app reads this from the published page to know it is out of date.
+    {
+      name: 'version-meta',
+      transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'version', content: pkg.version }, injectTo: 'head' }],
+    },
+  ],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

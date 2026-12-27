@@ -41,6 +41,21 @@ describe('render', () => {
     expect(b.getAttribute('href')).toBe(noteHref('/Demo/Projects/XkyMD.md', 'Decisions'))
   })
 
+  it('hides %%comments%%, in a line and over several', async () => {
+    const el = await show('Before %%secret%% after\n\n%% secret %%\n\ntext\n%%\n# secret\n\n- secret\n%%\nend\n\n- item %%secret%%\n\n%%secret%% tail')
+    expect(el.textContent).not.toMatch(/secret|%%/)
+    expect(el.querySelector('h1')).toBeNull()
+    expect([...el.querySelectorAll('p, li')].map((p) => p.textContent!.trim())).toEqual(['Before  after', 'text', 'end', 'item', 'tail'])
+  })
+
+  it('keeps %% in code, and one that is never closed', async () => {
+    const el = await show('`a%%b%%c`\n\n```sh\n%% x %%\n```\n\n%% open\n\nnext')
+    expect(el.querySelector('code')!.textContent).toBe('a%%b%%c')
+    expect(el.querySelector('pre')!.textContent).toContain('%% x %%')
+    expect(el.textContent).toContain('%% open')
+    expect(el.textContent).toContain('next')
+  })
+
   it('marks links to missing notes', async () => {
     const a = (await show('[[Missing note]]')).querySelector('a')!
     expect(a.classList.contains('unresolved')).toBe(true)

@@ -85,6 +85,20 @@ recently opened are dropped above 500 files or 200 MB; files over 20 MB are
 not kept. Everything is deleted when they turn it off, change folder or sign
 out, and when Dropbox ends the session.
 
+## Versions and updates
+
+The version is the one in `package.json`; the account menu shows it, linked to
+`CHANGELOG.md`. For each release:
+
+1. describe it in `CHANGELOG.md` and set the version with
+   `npm version <x.y.z> --no-git-tag-version` (a test checks that they match);
+2. commit, tag the commit `v<x.y.z>`, push both, and `npm run deploy`.
+
+An open app compares its files with those of the published `/app/` page when
+it starts, when the user comes back to it and every hour
+(`src/lib/update.svelte.ts`). If they differ, it shows a notice with an
+**Update** button, which reloads the page; it never reloads on its own.
+
 ## Language
 
 The app speaks English or European Portuguese (informal "tu"). It follows

@@ -2,10 +2,12 @@ import { mount } from 'svelte'
 import './app.css'
 import './markdown.css'
 import App from './App.svelte'
+import { updates } from './lib/update.svelte'
 
 // The app opens offline too. Not in development, where it would serve old code.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js', { scope: '/app/' }).catch((e) => console.warn(e))
+if (import.meta.env.PROD) {
+  navigator.serviceWorker?.register('/sw.js', { scope: '/app/' }).catch((e) => console.warn(e))
+  updates.watch()
 }
 
 export default mount(App, { target: document.getElementById('app')! })

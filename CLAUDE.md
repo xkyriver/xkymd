@@ -40,4 +40,6 @@ is English or European Portuguese ("tu"): write UI text in English inside
 - Code, comments, commit messages, docs: English. UI text and the landing
   page: English and pt-PT ("tu").
 - Keep dependencies few and small.
+- Each release raises the version in `package.json` and has an entry in
+  `CHANGELOG.md` (README, "Versions and updates").
 - The owner deploys (`npm run deploy`); ask before any push or deploy.

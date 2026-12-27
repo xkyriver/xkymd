@@ -167,8 +167,7 @@
   </div>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
-    class="viewer-stage"
-    class:zoomed={scale > 1}
+    class={['viewer-stage', { zoomed: scale > 1 }]}
     bind:this={stage}
     {onpointerdown}
     {onpointermove}
@@ -180,7 +179,7 @@
     <img
       {src}
       alt={name}
-      class:vector
+      class={{ vector }}
       bind:this={img}
       draggable="false"
       style:transform={`translate(${x}px, ${y}px) scale(${scale})`}
