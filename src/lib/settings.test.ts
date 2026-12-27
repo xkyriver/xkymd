@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { DemoSource } from './demo/source'
-import { loadRoot, saveRoot } from './settings'
+import { loadPropertiesOpen, loadRoot, savePropertiesOpen, saveRoot } from './settings'
 
 describe('root choice', () => {
   it('is remembered per account, with "" for the whole Dropbox', () => {
@@ -24,6 +24,20 @@ describe('root choice', () => {
     const source = new DemoSource()
     expect((await source.listFolders('')).map((f) => f.path)).toEqual(['/Demo'])
     expect((await source.listFolders('/Demo')).map((f) => f.name)).toEqual(['Daily', 'MediaFiles', 'People', 'Projects'])
+  })
+})
+
+describe('properties', () => {
+  it('show in full only where there is room, until the user chooses', () => {
+    window.innerWidth = 375
+    expect(loadPropertiesOpen()).toBe(false)
+    window.innerWidth = 1300
+    expect(loadPropertiesOpen()).toBe(true)
+    savePropertiesOpen(false)
+    expect(loadPropertiesOpen()).toBe(false)
+    window.innerWidth = 375
+    savePropertiesOpen(true)
+    expect(loadPropertiesOpen()).toBe(true)
   })
 })
 

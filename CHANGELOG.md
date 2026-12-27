@@ -2,6 +2,13 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.4.0 (2026-12-27)
+
+- On phones, the properties of a note take one line until opened
+- On phones and small windows, a Contents button opens the outline of the note
+- The fold bar is shorter, with the levels in a menu on phones
+- Code blocks that fit no longer show a scroll bar
+
 ## 0.3.0 (2026-12-27)
 
 - Going back returns to where you were in the note, and so does reloading

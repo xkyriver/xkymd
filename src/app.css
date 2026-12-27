@@ -533,15 +533,49 @@ main {
 }
 
 .properties {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.3rem 1rem;
-  margin: 0 0 1.5rem;
-  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
   border-radius: var(--radius-sm);
   background: var(--surface);
   border: 1px solid var(--border);
   font-size: 0.875rem;
+}
+
+.properties summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.properties summary::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+.properties[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.properties .preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.properties dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0;
+  padding: 0.25rem 1rem 0.75rem;
 }
 
 .properties dt {
@@ -571,25 +605,25 @@ main {
   font-size: 0.7rem;
 }
 
-.toc ul {
+.outline {
   list-style: none;
   margin: 0;
   padding: 0;
   border-left: 1px solid var(--border);
 }
 
-.toc a {
+.outline a {
   display: block;
   padding: 0.2rem 0 0.2rem 0.75rem;
   color: var(--muted);
   text-decoration: none;
 }
 
-.toc a:hover {
+.outline a:hover {
   color: var(--accent);
 }
 
-.toc .level-3 a {
+.outline .level-3 a {
   padding-left: 1.5rem;
 }
 
@@ -663,7 +697,9 @@ main {
   }
 
   .tree-bar button,
-  .fold-bar button,
+  .note-bar button,
+  .fold-bar select,
+  .properties summary,
   .chips li > * {
     min-height: 40px;
   }
@@ -673,15 +709,9 @@ main {
     align-items: center;
   }
 
-  /* One line that scrolls sideways, not two that cover the note. */
-  .fold-bar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .fold-bar button {
-    flex: none;
+  .outline a {
+    padding-block: 0.6rem;
+    font-size: 0.9375rem;
   }
 }
 
@@ -868,14 +898,14 @@ main {
   overflow-wrap: anywhere;
 }
 
-/* Folding toolbar, kept in view while scrolling a long note. */
+/* Folding toolbar and outline button, kept in view while scrolling a long note. */
 
-.fold-bar {
+.note-bar {
   position: sticky;
   top: 0;
   z-index: 5;
   display: flex;
-  flex-wrap: wrap;
+  justify-content: space-between;
   gap: 0.4rem;
   padding: 0.5rem 0;
   margin-bottom: 0.75rem;
@@ -883,8 +913,46 @@ main {
   border-bottom: 1px solid var(--border);
 }
 
-.fold-bar button,
+.note-bar.only-toc,
+.note-bar .toc-toggle,
+.fold-bar .narrow {
+  display: none;
+}
+
+.note-bar > .toc-toggle,
+.fold-bar > * {
+  flex: none;
+}
+
+/* One line, which scrolls sideways where it does not fit. */
+.fold-bar {
+  display: flex;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* The outline over the note, on screens without room beside it. */
+.toc-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: min(100%, 360px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.875rem;
+}
+
+.note-bar button,
+.fold-bar select,
 .tree-bar button {
+  color: var(--text);
   font-size: 0.8125rem;
   padding: 0.2rem 0.7rem;
   border-radius: 999px;
@@ -892,10 +960,38 @@ main {
   background: var(--surface);
 }
 
-.fold-bar button:hover,
+.note-bar button:hover,
 .tree-bar button:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+@media (max-width: 1180px) {
+  .note-bar .toc-toggle {
+    display: block;
+  }
+
+  .note-bar.only-toc {
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 820px) {
+  .fold-bar .wide {
+    display: none;
+  }
+
+  .fold-bar .narrow {
+    display: block;
+  }
+}
+
+/* Below 16px, iPhones zoom the page when it is used. */
+@media (pointer: coarse) {
+  .fold-bar select {
+    font-size: 1rem;
+  }
 }
 
 /* Language choice on the welcome card */

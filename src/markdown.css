@@ -491,13 +491,6 @@
   position: relative;
 }
 
-/* Room at the end of long lines, so that they scroll clear of the button. */
-.markdown .code-block pre code {
-  display: inline-block;
-  padding-right: 3rem;
-  /* That of the block: its own font is smaller. */
-  line-height: 1.5rem;
-}
 
 .markdown .code-copy {
   position: absolute;
@@ -562,6 +555,14 @@
   .markdown .code-copy {
     width: 40px;
     height: 40px;
+  }
+
+  /* Always there: leave room for long lines to scroll clear of it. */
+  .markdown .code-block pre code {
+    display: inline-block;
+    padding-right: 3rem;
+    /* That of the block: its own font is smaller. */
+    line-height: 1.5rem;
   }
 }
 

@@ -17,6 +17,20 @@ export function saveRoot(accountId: string, root: string): void {
   localStorage.setItem(key(accountId), normalize(root) ?? '')
 }
 
+// The properties (front matter) above a note.
+
+const PROPERTIES_KEY = 'xkymd.properties'
+
+/** Whether they show in full; until the user chooses, only where there is room. */
+export function loadPropertiesOpen(): boolean {
+  const v = localStorage.getItem(PROPERTIES_KEY)
+  return v ? v === 'open' : window.innerWidth > 820
+}
+
+export function savePropertiesOpen(open: boolean): void {
+  localStorage.setItem(PROPERTIES_KEY, open ? 'open' : 'closed')
+}
+
 // Folding long notes.
 
 export type FoldMode = 'always' | 'long' | 'never'

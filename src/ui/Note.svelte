@@ -26,7 +26,7 @@
   import { enhance, sanitize } from '../lib/markdown/dom'
   import { expandEmbeds } from '../lib/markdown/embed'
   import { clipCode, copyCode, foldSections, openIds, openTo, restoreOpen, showLevel } from '../lib/markdown/fold'
-  import { isLongNote, loadFolds, saveFolds } from '../lib/settings'
+  import { isLongNote, loadFolds, loadPropertiesOpen, saveFolds, savePropertiesOpen } from '../lib/settings'
   import { noteHref, render, type Rendered } from '../lib/markdown/render'
   import { blocksOf, keepPlace } from '../lib/place'
   import { SourceError } from '../lib/source'
@@ -41,6 +41,11 @@
   let body = $state<HTMLElement>()
   /** How deep the note's foldable sections go; 0 hides the fold toolbar. */
   let depth = $state(0)
+  let propertiesOpen = $state(loadPropertiesOpen())
+  /** The outline opened from the bar, where there is no room beside the note. */
+  let tocOpen = $state(false)
+  let tocHeight = $state(0)
+  let bar = $state<HTMLElement>()
   /** The image open in the full-screen viewer, if any. */
   let viewing = $state<{ src: string; name: string } | null>(null)
   const levels = $derived(Array.from({ length: Math.min(depth, 4) - 1 }, (_, i) => i + 2))
@@ -82,6 +87,7 @@
     const cached = texts.get(lower(p))
     problem = ''
     viewing = null
+    tocOpen = false
     if (cached && (!rev || cached.rev === rev)) {
       text = cached.text
     } else {
@@ -241,19 +247,69 @@
       } catch (e) {
         problem = e instanceof SourceError ? e.message : t('That file could not be opened.')
       }
-    } else if (a.getAttribute('href')?.startsWith('#/view?') && a.getAttribute('href') === location.hash) {
-      // Same note and heading: hashchange will not fire, so scroll here.
-      event.preventDefault()
-      const el = heading ? body?.ownerDocument.getElementById(heading) : null
-      if (el) {
-        openTo(el)
-        el.scrollIntoView({ behavior: 'smooth' })
-      }
+    } else {
+      goAgain(event, a)
     }
+  }
+
+  /** A link to the address already shown: hashchange will not fire, so scroll here. */
+  function goAgain(event: MouseEvent, a: HTMLAnchorElement) {
+    const href = a.getAttribute('href')
+    if (!href?.startsWith('#/view?') || href !== location.hash) return
+    event.preventDefault()
+    const el = heading ? body?.ownerDocument.getElementById(heading) : null
+    if (el) {
+      openTo(el)
+      el.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
+  function toggleToc() {
+    tocOpen = !tocOpen
+    // Down to the bottom of the screen: the bar is lower before the note is scrolled.
+    tocHeight = Math.max(200, window.innerHeight - bar!.getBoundingClientRect().bottom - 16)
+  }
+
+  function pickHeading(event: MouseEvent) {
+    goAgain(event, event.currentTarget as HTMLAnchorElement)
+    tocOpen = false
+  }
+
+  function pickLevel(event: Event) {
+    const select = event.currentTarget as HTMLSelectElement
+    level(Number(select.value))
+    // It is a menu, not a setting: ready for the next choice.
+    select.value = ''
+  }
+
+  function toggleProperties(event: Event) {
+    event.preventDefault()
+    propertiesOpen = !propertiesOpen
+    savePropertiesOpen(propertiesOpen)
+  }
+
+  function onPointerDown(event: PointerEvent) {
+    if (tocOpen && !(event.target as Element).closest('.toc-panel, .toc-toggle')) tocOpen = false
+  }
+
+  function onWindowKey(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !tocOpen) return
+    tocOpen = false
+    bar?.querySelector<HTMLElement>('.toc-toggle')?.focus()
   }
 </script>
 
 <svelte:head><title>{title} · XkyMD</title></svelte:head>
+
+{#snippet outline()}
+  <ul class="outline">
+    {#each toc as h (h.id)}
+      <li class="level-{h.level}"><a href={noteHref(entry?.path ?? path, h.id)} onclick={pickHeading}>{h.text}</a></li>
+    {/each}
+  </ul>
+{/snippet}
+
+<svelte:window onpointerdowncapture={onPointerDown} onkeydown={onWindowKey} />
 
 <div class="note-layout">
   <article class="note">
@@ -276,21 +332,43 @@
     {#if untitled && !problem}<h1 class="note-title">{title}</h1>{/if}
 
     {#if rendered?.properties.length}
-      <dl class="properties">
-        {#each rendered.properties as [key, value] (key)}
-          <dt>{key}</dt>
-          <dd>{#if /^https?:\/\//.test(value)}<a href={value} target="_blank" rel="noopener noreferrer">{value}</a>{:else}{value}{/if}</dd>
-        {/each}
-      </dl>
+      <details class="properties" open={propertiesOpen}>
+        <summary onclick={toggleProperties}>
+          <span>{t('Properties')}</span>
+          {#if !propertiesOpen}<span class="preview">{rendered.properties.map(([, value]) => value).join(' · ')}</span>{/if}
+        </summary>
+        <dl>
+          {#each rendered.properties as [key, value] (key)}
+            <dt>{key}</dt>
+            <dd>{#if /^https?:\/\//.test(value)}<a href={value} target="_blank" rel="noopener noreferrer">{value}</a>{:else}{value}{/if}</dd>
+          {/each}
+        </dl>
+      </details>
     {/if}
 
-    {#if depth > 0}
-      <div class="fold-bar" role="toolbar" aria-label={t('Folding')}>
-        <button type="button" onclick={() => level(1)}>{t('Fold all')}</button>
-        {#each levels as n (n)}
-          <button type="button" onclick={() => level(n)}>{t('Level {n}', { n })}</button>
-        {/each}
-        <button type="button" onclick={() => level(Infinity)}>{t('Unfold all')}</button>
+    {#if depth > 0 || toc.length > 2}
+      <div class={['note-bar', { 'only-toc': !depth }]} bind:this={bar}>
+        {#if depth > 0}
+          <div class="fold-bar" role="toolbar" aria-label={t('Folding')}>
+            <button type="button" title={t('Fold all')} onclick={() => level(1)}>{t('Fold')}</button>
+            <button type="button" title={t('Unfold all')} onclick={() => level(Infinity)}>{t('Unfold')}</button>
+            {#each levels as n (n)}
+              <button type="button" class="wide" onclick={() => level(n)}>{t('Level {n}', { n })}</button>
+            {/each}
+            {#if levels.length}
+              <select class="narrow" aria-label={t('Fold to a level')} value="" onchange={pickLevel}>
+                <option value="" disabled hidden>{t('Level')}</option>
+                {#each levels as n (n)}<option value={n}>{t('Level {n}', { n })}</option>{/each}
+              </select>
+            {/if}
+          </div>
+        {/if}
+        {#if toc.length > 2}
+          <button type="button" class="toc-toggle" aria-expanded={tocOpen} onclick={toggleToc}>{t('Contents')}</button>
+          {#if tocOpen}
+            <nav class="toc-panel" style:max-height="{tocHeight}px" aria-label={t('On this page')}>{@render outline()}</nav>
+          {/if}
+        {/if}
       </div>
     {/if}
 
@@ -304,11 +382,7 @@
   {#if toc.length > 2}
     <aside class="toc" aria-label={t('On this page')}>
       <p class="toc-title">{t('On this page')}</p>
-      <ul>
-        {#each toc as h (h.id)}
-          <li class="level-{h.level}"><a href={noteHref(entry?.path ?? path, h.id)}>{h.text}</a></li>
-        {/each}
-      </ul>
+      {@render outline()}
     </aside>
   {/if}
 </div>
