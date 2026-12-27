@@ -4,6 +4,7 @@
 export const PT: Record<string, string> = {
   // Top bar and account menu
   Folders: 'Pastas',
+  'Fold folders': 'Dobrar pastas',
   'Close folders': 'Fechar pastas',
   Notes: 'Notas',
   'Search notes  ( / )': 'Procurar notas  ( / )',

@@ -2,6 +2,12 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.2.2 (2026-12-27)
+
+- The account menu closes with a tap outside it, or with Escape
+- A button above the folder tree folds every folder
+- The home page shows the vaults first, above the recent notes
+
 ## 0.2.1 (2026-12-27)
 
 - Turning offline reading on also keeps the images and embedded notes already seen since the app was opened

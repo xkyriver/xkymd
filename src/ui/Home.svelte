@@ -34,6 +34,17 @@
       : t('{notes}.', { notes: plural(notes, '{n} note', '{n} notes') })}
   </p>
 
+  {#if vaults.length}
+    <h2>{t('Vaults')}</h2>
+    <ul class="chips">
+      {#each vaults as v (v)}
+        {const name = $derived(v.slice(app.root.length).replace(/^\//, '') || basename(v))}
+        <!-- A vault without notes is not in the tree. -->
+        <li>{#if app.index?.hasNotes(v)}<button onclick={() => showFolder(v)}>{name}</button>{:else}<span>{name}</span>{/if}</li>
+      {/each}
+    </ul>
+  {/if}
+
   {#if recent.length}
     <h2>{t('Recent')}</h2>
     <ul class="results">
@@ -48,16 +59,5 @@
     </ul>
   {:else}
     <p>{t('Pick a note on the left, or search for one by name.')}</p>
-  {/if}
-
-  {#if vaults.length}
-    <h2>{t('Vaults')}</h2>
-    <ul class="chips">
-      {#each vaults as v (v)}
-        {const name = $derived(v.slice(app.root.length).replace(/^\//, '') || basename(v))}
-        <!-- A vault without notes is not in the tree. -->
-        <li>{#if app.index?.hasNotes(v)}<button onclick={() => showFolder(v)}>{name}</button>{:else}<span>{name}</span>{/if}</li>
-      {/each}
-    </ul>
   {/if}
 </section>

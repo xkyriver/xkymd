@@ -8,6 +8,11 @@
     else delete openFolders[key]
     localStorage.setItem(OPEN_KEY, JSON.stringify(openFolders))
   }
+
+  export function foldFolders(): void {
+    for (const key of Object.keys(openFolders)) delete openFolders[key]
+    localStorage.removeItem(OPEN_KEY)
+  }
 </script>
 
 <script lang="ts">

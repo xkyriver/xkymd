@@ -317,7 +317,19 @@ button:disabled {
   background: var(--surface);
   border-right: 1px solid var(--border);
   overflow: auto;
-  padding: 0.5rem 0.5rem 2rem;
+  padding: 0 0.5rem 2rem;
+  /* A folder brought into view stops below the bar. */
+  scroll-padding-top: 3rem;
+}
+
+.tree-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.5rem 0;
+  background: var(--surface);
 }
 
 .scrim {
@@ -833,7 +845,8 @@ main {
   border-bottom: 1px solid var(--border);
 }
 
-.fold-bar button {
+.fold-bar button,
+.tree-bar button {
   font-size: 0.8125rem;
   padding: 0.2rem 0.7rem;
   border-radius: 999px;
@@ -841,7 +854,8 @@ main {
   background: var(--surface);
 }
 
-.fold-bar button:hover {
+.fold-bar button:hover,
+.tree-bar button:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }

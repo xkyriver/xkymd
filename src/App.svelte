@@ -10,7 +10,7 @@
   import Note from './ui/Note.svelte'
   import RootChoice from './ui/RootChoice.svelte'
   import Search from './ui/Search.svelte'
-  import Tree, { setOpen } from './ui/Tree.svelte'
+  import Tree, { foldFolders, openFolders, setOpen } from './ui/Tree.svelte'
 
   const VERSION = __APP_VERSION__
 
@@ -19,6 +19,7 @@
   let query = $state(router.route.view === 'search' ? router.route.query : '')
   let menuOpen = $state(false)
   let accountOpen = $state(false)
+  let account = $state<HTMLElement>()
 
   const current = $derived(router.route.view === 'note' ? router.route.path : '')
 
@@ -46,7 +47,17 @@
     if (query.trim()) go(searchHref(query.trim()), router.route.view === 'search')
   }
 
+  /** Closes the account menu when the user touches anything outside it. */
+  function onPointerDown(event: PointerEvent) {
+    if (accountOpen && !account?.contains(event.target as Node)) accountOpen = false
+  }
+
   function onKey(event: KeyboardEvent) {
+    if (event.key === 'Escape' && accountOpen) {
+      accountOpen = false
+      account?.querySelector('button')?.focus()
+      return
+    }
     if ((event.key === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !isTyping(event))) {
       event.preventDefault()
       document.getElementById('search')?.focus()
@@ -59,7 +70,7 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} />
+<svelte:window onkeydown={onKey} onpointerdowncapture={onPointerDown} />
 
 {#if app.status === 'choose-root'}
   <RootChoice />
@@ -73,7 +84,7 @@
       <form class="search" role="search" onsubmit={onSearch}>
         <input id="search" type="search" placeholder={t('Search notes  ( / )')} autocomplete="off" bind:value={query} oninput={onSearch} />
       </form>
-      <div class="account">
+      <div class="account" bind:this={account}>
         <button class={['icon-button', { syncing: app.syncing }]} aria-label={t('Account')} aria-expanded={accountOpen} onclick={() => (accountOpen = !accountOpen)}>
           <span class="avatar">{(app.account?.name ?? '?').charAt(0)}</span>
         </button>
@@ -122,6 +133,9 @@
     </header>
 
     <nav class="sidebar" aria-label={t('Notes')}>
+      <div class="tree-bar">
+        <button onclick={foldFolders} disabled={!Object.keys(openFolders).length}>{t('Fold folders')}</button>
+      </div>
       <Tree dir={app.root} {current} />
     </nav>
     <button class="scrim" aria-label={t('Close folders')} tabindex="-1" onclick={() => (menuOpen = false)}></button>
