@@ -3,6 +3,7 @@
   import { app } from './lib/app.svelte'
   import { go, router, searchHref } from './lib/router.svelte'
   import { i18n, LANGS, setLang, t, type Lang } from './lib/i18n/index.svelte'
+  import { keepPlace } from './lib/place'
   import type { FoldMode } from './lib/settings'
   import { updates } from './lib/update.svelte'
   import { dirname, lower } from './lib/vault/paths'
@@ -13,6 +14,8 @@
   import Tree, { foldFolders, openFolders, setOpen } from './ui/Tree.svelte'
 
   const VERSION = __APP_VERSION__
+  /** No keyboard, most likely: do not offer its shortcuts. */
+  const TOUCH = matchMedia('(pointer: coarse)').matches
 
   app.start()
 
@@ -20,6 +23,8 @@
   let menuOpen = $state(false)
   let accountOpen = $state(false)
   let account = $state<HTMLElement>()
+  let main = $state<HTMLElement>()
+  let sidebar = $state<HTMLElement>()
 
   const current = $derived(router.route.view === 'note' ? router.route.path : '')
 
@@ -29,6 +34,26 @@
     if (router.route.view !== 'search') query = ''
     menuOpen = false
   })
+
+  // The home and search pages keep their position too; notes do it themselves.
+  $effect(() => {
+    if (main && router.route.view !== 'note') return keepPlace(main, main)
+  })
+
+  // Show the open note in the tree.
+  $effect(() => {
+    if (current && sidebar) void showCurrent(sidebar)
+  })
+
+  async function showCurrent(tree: HTMLElement) {
+    // The note opens its folders first.
+    await tick()
+    await new Promise(requestAnimationFrame)
+    const row = tree.querySelector('.current')?.getBoundingClientRect()
+    const box = tree.getBoundingClientRect()
+    const bar = tree.querySelector('.tree-bar')!.clientHeight
+    if (row && (row.top < box.top + bar || row.bottom > box.bottom)) tree.scrollTop += row.top - box.top - box.height / 2
+  }
 
   /** Opens a folder in the tree and brings it into view. */
   async function showFolder(path: string) {
@@ -82,7 +107,7 @@
       </button>
       <a class="brand" href="#/"><img src="/favicon.svg" alt="" width="24" height="24" /><span>XkyMD</span></a>
       <form class="search" role="search" onsubmit={onSearch}>
-        <input id="search" type="search" placeholder={t('Search notes  ( / )')} autocomplete="off" bind:value={query} oninput={onSearch} />
+        <input id="search" type="search" placeholder={TOUCH ? t('Search notes') : t('Search notes  ( / )')} autocomplete="off" bind:value={query} oninput={onSearch} />
       </form>
       <div class="account" bind:this={account}>
         <button class={['icon-button', { syncing: app.syncing }]} aria-label={t('Account')} aria-expanded={accountOpen} onclick={() => (accountOpen = !accountOpen)}>
@@ -132,7 +157,7 @@
       </div>
     </header>
 
-    <nav class="sidebar" aria-label={t('Notes')}>
+    <nav class="sidebar" aria-label={t('Notes')} bind:this={sidebar}>
       <div class="tree-bar">
         <button onclick={foldFolders} disabled={!Object.keys(openFolders).length}>{t('Fold folders')}</button>
       </div>
@@ -140,7 +165,7 @@
     </nav>
     <button class="scrim" aria-label={t('Close folders')} tabindex="-1" onclick={() => (menuOpen = false)}></button>
 
-    <main>
+    <main bind:this={main}>
       {#if updates.available}
         <div class="update" role="status">
           <span>{updates.available.version === VERSION ? t('A new version of XkyMD is available.') : t('XkyMD {version} is available.', { version: updates.available.version })}</span>

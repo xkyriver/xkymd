@@ -2,7 +2,7 @@
   import { app } from '../lib/app.svelte'
   import { plural, t } from '../lib/i18n/index.svelte'
   import { noteHref } from '../lib/markdown/render'
-  import { basename, dirname, stripExtension } from '../lib/vault/paths'
+  import { basename, folderLabel, stripExtension } from '../lib/vault/paths'
 
   let { showFolder }: { showFolder: (path: string) => void } = $props()
 
@@ -52,7 +52,7 @@
         <li>
           <a href={noteHref(e.path)}>
             <strong>{stripExtension(e.name)}</strong>
-            <span>{dirname(e.path).slice(app.root.length).replace(/^\//, '') || '/'}</span>
+            <span>{folderLabel(e.path, app.root)}</span>
           </a>
         </li>
       {/each}

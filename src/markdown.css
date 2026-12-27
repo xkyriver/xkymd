@@ -485,6 +485,99 @@
   margin-bottom: 0.6em;
 }
 
+/* Copy button of code blocks (src/lib/markdown/fold.ts copyCode) */
+
+.markdown .code-block {
+  position: relative;
+}
+
+/* Room at the end of long lines, so that they scroll clear of the button. */
+.markdown .code-block pre code {
+  display: inline-block;
+  padding-right: 3rem;
+  /* That of the block: its own font is smaller. */
+  line-height: 1.5rem;
+}
+
+.markdown .code-copy {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.markdown .code-copy:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Two sheets of paper; a tick once copied. */
+.markdown .code-copy::before,
+.markdown .code-copy::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  background: var(--surface);
+}
+
+.markdown .code-copy::before {
+  top: calc(50% - 8px);
+  left: calc(50% - 3px);
+}
+
+.markdown .code-copy::after {
+  top: calc(50% - 4px);
+  left: calc(50% - 7px);
+}
+
+.markdown .code-copy.copied {
+  color: var(--accent);
+}
+
+.markdown .code-copy.copied::before {
+  display: none;
+}
+
+.markdown .code-copy.copied::after {
+  top: calc(50% - 9px);
+  left: calc(50% - 4px);
+  width: 7px;
+  height: 13px;
+  border-width: 0 2px 2px 0;
+  border-radius: 0;
+  background: none;
+  transform: rotate(45deg);
+}
+
+@media (pointer: coarse) {
+  .markdown .code-copy {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* With a mouse it shows on the block being pointed at. */
+@media (hover: hover) {
+  .markdown .code-copy {
+    opacity: 0;
+  }
+
+  .markdown .code-block:hover .code-copy,
+  .markdown .code-copy:focus-visible,
+  .markdown .code-copy.copied {
+    opacity: 1;
+  }
+}
+
 /* Long code blocks (src/lib/markdown/fold.ts clipCode) */
 
 .markdown pre.clipped {

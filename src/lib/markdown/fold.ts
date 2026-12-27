@@ -78,6 +78,37 @@ export function restoreOpen(root: HTMLElement, ids: string[]): void {
   for (const d of sections(root)) d.open = open.has(d.querySelector(':scope > summary > [id]')?.id ?? '')
 }
 
+/** Gives each code block a button that copies all of it, also what is folded away. */
+export function copyCode(root: HTMLElement): void {
+  for (const pre of root.querySelectorAll('pre')) {
+    const box = root.ownerDocument.createElement('div')
+    box.className = 'code-block'
+    const button = root.ownerDocument.createElement('button')
+    button.className = 'code-copy'
+    button.type = 'button'
+    const label = (text: string) => {
+      button.title = text
+      button.setAttribute('aria-label', text)
+    }
+    label(t('Copy code'))
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText((pre.textContent ?? '').replace(/\n$/, ''))
+        button.classList.add('copied')
+        label(t('Copied'))
+      } catch {
+        label(t('Could not copy'))
+      }
+      setTimeout(() => {
+        button.classList.remove('copied')
+        label(t('Copy code'))
+      }, 2000)
+    })
+    pre.replaceWith(box)
+    box.append(pre, button)
+  }
+}
+
 const CLIP_LINES = 25
 const SHOWN_LINES = 15
 

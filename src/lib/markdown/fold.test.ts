@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { clipCode, foldSections, openIds, openTo, restoreOpen, showLevel } from './fold'
+import { clipCode, copyCode, foldSections, openIds, openTo, restoreOpen, showLevel } from './fold'
 
 function note(html: string): HTMLElement {
   const div = document.createElement('div')
@@ -57,6 +57,29 @@ describe('foldSections', () => {
     foldSections(root)
     restoreOpen(root, ['b', 'a1'])
     expect(openIds(root)).toEqual(['a1', 'b'])
+  })
+})
+
+describe('copyCode', () => {
+  it('copies the whole block, also when it is shortened, and says when it cannot', async () => {
+    const root = document.createElement('div')
+    const code = Array.from({ length: 40 }, (_, i) => `line ${i}`).join('\n')
+    root.innerHTML = `<pre><code>${code}\n</code></pre>`
+    clipCode(root)
+    copyCode(root)
+    const copied: string[] = []
+    const clipboard = { writeText: async (text: string) => void copied.push(text) }
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true })
+    const button = root.querySelector<HTMLButtonElement>('.code-copy')!
+    button.click()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(copied).toEqual([code])
+    expect(button.title).toBe('Copied')
+    clipboard.writeText = () => Promise.reject(new Error('denied'))
+    button.click()
+    await new Promise((r) => setTimeout(r))
+    expect(button.title).toBe('Could not copy')
   })
 })
 

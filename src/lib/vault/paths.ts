@@ -87,6 +87,11 @@ export function localDropboxPath(ref: string): string | null {
   return m ? normalize(decodeRef(m[1])) : null
 }
 
+/** The folder of a note as shown in lists; for one at the top, the name of what the app opens. */
+export function folderLabel(path: string, root: string): string {
+  return dirname(path).slice(root.length).replace(/^\//, '') || basename(root) || 'Dropbox'
+}
+
 /**
  * A blob an <img> can show. Dropbox sends every file as application/octet-stream;
  * browsers recognize PNG or JPEG by their bytes, but SVG only by its type.

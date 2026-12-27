@@ -3,7 +3,7 @@
   import { plural, t } from '../lib/i18n/index.svelte'
   import { noteHref } from '../lib/markdown/render'
   import type { Entry } from '../lib/vault/index'
-  import { dirname, stripExtension } from '../lib/vault/paths'
+  import { folderLabel, stripExtension } from '../lib/vault/paths'
 
   let { query }: { query: string } = $props()
 
@@ -40,10 +40,6 @@
       if (asked === query) searching = false
     }
   }
-
-  function folderOf(e: Entry): string {
-    return dirname(e.path).slice(app.root.length).replace(/^\//, '') || '/'
-  }
 </script>
 
 <svelte:head><title>{t('Search')} · XkyMD</title></svelte:head>
@@ -60,7 +56,7 @@
     </p>
     <ul class="results">
       {#each byName as e (e.path)}
-        <li><a href={noteHref(e.path)}><strong>{stripExtension(e.name)}</strong><span>{folderOf(e)}</span></a></li>
+        <li><a href={noteHref(e.path)}><strong>{stripExtension(e.name)}</strong><span>{folderLabel(e.path, app.root)}</span></a></li>
       {/each}
     </ul>
 
@@ -73,7 +69,7 @@
       {#if inside.length}
         <ul class="results">
           {#each inside as e (e.path)}
-            <li><a href={noteHref(e.path)}><strong>{stripExtension(e.name)}</strong><span>{folderOf(e)}</span></a></li>
+            <li><a href={noteHref(e.path)}><strong>{stripExtension(e.name)}</strong><span>{folderLabel(e.path, app.root)}</span></a></li>
           {/each}
         </ul>
       {:else}

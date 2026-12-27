@@ -50,7 +50,7 @@
       </li>
     {:else}
       <li>
-        <a class={['row note', { current: key === lower(current) }]} href={noteHref(entry.path)}>
+        <a class={['row note', { current: key === lower(current) }]} aria-current={key === lower(current) ? 'page' : undefined} href={noteHref(entry.path)}>
           <span class="label">{stripExtension(entry.name)}</span>
         </a>
       </li>

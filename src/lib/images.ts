@@ -87,21 +87,22 @@ export function whenNear(scroller: Element | null, load: (img: HTMLImageElement)
 }
 
 /**
- * Scrolls to `target` and keeps it there while images and embedded notes above
- * it arrive and push it down, until the user does something or 10 s pass.
+ * Scrolls with `place`, and again whenever images and embedded notes arrive and
+ * move the page, until the user does something or 10 s pass.
  */
-export function holdInView(target: HTMLElement, content: HTMLElement): () => void {
+export function holdInView(place: () => void, content: HTMLElement, ended = () => {}): () => void {
   // The observer also reports once on starting.
-  const observer = new ResizeObserver(() => target.scrollIntoView())
+  const observer = new ResizeObserver(place)
   const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
   const stop = () => {
     observer.disconnect()
     clearTimeout(timer)
+    ended()
     for (const type of inputs) window.removeEventListener(type, stop, true)
   }
   const timer = setTimeout(stop, 10_000)
   for (const type of inputs) window.addEventListener(type, stop, { capture: true, passive: true })
-  target.scrollIntoView()
+  place()
   observer.observe(content)
   return stop
 }

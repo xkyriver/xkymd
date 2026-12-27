@@ -220,6 +220,8 @@ button:disabled {
   border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .icon-button:hover {
@@ -654,6 +656,35 @@ main {
   }
 }
 
+/* Fingers need more room than a mouse. */
+@media (pointer: coarse) {
+  .tree .row {
+    min-height: 44px;
+  }
+
+  .tree-bar button,
+  .fold-bar button,
+  .chips li > * {
+    min-height: 40px;
+  }
+
+  .chips li > * {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* One line that scrolls sideways, not two that cover the note. */
+  .fold-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .fold-bar button {
+    flex: none;
+  }
+}
+
 /* Choosing what the app may open */
 
 .welcome .card.choice {
@@ -828,6 +859,13 @@ main {
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   font-size: 0.875rem;
+}
+
+.note-title {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 /* Folding toolbar, kept in view while scrolling a long note. */

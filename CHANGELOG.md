@@ -2,6 +2,14 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.3.0 (2026-12-27)
+
+- Going back returns to where you were in the note, and so does reloading
+- The folder tree scrolls to the open note
+- Code blocks have a button to copy them
+- Notes that do not start with a title show their name
+- Buttons and the folder tree are easier to touch on phones
+
 ## 0.2.2 (2026-12-27)
 
 - The account menu closes with a tap outside it, or with Escape

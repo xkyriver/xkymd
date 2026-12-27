@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { holdInView, ImageMemory, whenNear } from '../lib/images'
+  import { ImageMemory, whenNear } from '../lib/images'
 
   // Notes already read in this tab, by path, so going back is instant.
   // A newer revision in the index makes the copy stale.
@@ -25,9 +25,10 @@
   import { locale, t } from '../lib/i18n/index.svelte'
   import { enhance, sanitize } from '../lib/markdown/dom'
   import { expandEmbeds } from '../lib/markdown/embed'
-  import { clipCode, foldSections, openIds, openTo, restoreOpen, showLevel } from '../lib/markdown/fold'
+  import { clipCode, copyCode, foldSections, openIds, openTo, restoreOpen, showLevel } from '../lib/markdown/fold'
   import { isLongNote, loadFolds, saveFolds } from '../lib/settings'
   import { noteHref, render, type Rendered } from '../lib/markdown/render'
+  import { blocksOf, keepPlace } from '../lib/place'
   import { SourceError } from '../lib/source'
   import { dirname, imageBlob, lower, stripExtension } from '../lib/vault/paths'
   import ImageViewer from './ImageViewer.svelte'
@@ -56,6 +57,10 @@
     return render(text, { from: entry?.path ?? path, index: app.index })
   })
   const html = $derived(rendered ? sanitize(rendered.html) : '')
+  /** Notes that do not start with a title show their name instead. */
+  const untitled = $derived(text !== null && !/^\s*<h1[\s>]/.test(html))
+  /** What a reading position refers to. */
+  let blocks: HTMLElement[] = []
   const toc = $derived(rendered?.headings.filter((h) => h.level <= 3) ?? [])
 
   const crumbs = $derived.by(() => {
@@ -109,6 +114,8 @@
     body.innerHTML = html
     enhance(body)
     clipCode(body)
+    copyCode(body)
+    blocks = blocksOf(body)
     const el = body
     untrack(() => {
       depth = foldSections(el)
@@ -153,6 +160,7 @@
         active: () => active,
         shown: (part) => {
           clipCode(part)
+          copyCode(part)
           void loadImages(part)
         },
       })
@@ -183,16 +191,14 @@
     }
   }
 
-  // Scroll to the heading in the address, or to the top of a new note.
+  // Go back to where the user was in this note, else to the heading in the
+  // address, else to the top.
   $effect(() => {
+    void path
     if (!body || !html) return
     const target = heading ? body.ownerDocument.getElementById(heading) : null
-    if (target) {
-      openTo(target)
-      return holdInView(target, body)
-    } else {
-      body.closest('main')?.scrollTo(0, 0)
-    }
+    if (target) openTo(target)
+    return keepPlace(body.closest('main')!, body, blocks, target)
   })
 
   /** Remembers the open sections once the user has folded or unfolded something. */
@@ -266,6 +272,8 @@
     {#if problem}
       <p class="notice error">{problem}</p>
     {/if}
+
+    {#if untitled && !problem}<h1 class="note-title">{title}</h1>{/if}
 
     {#if rendered?.properties.length}
       <dl class="properties">
