@@ -1,7 +1,11 @@
 <script lang="ts" module>
+  import { holdInView, ImageMemory, whenNear } from '../lib/images'
+
   // Notes already read in this tab, by path, so going back is instant.
   // A newer revision in the index makes the copy stale.
   const texts = new Map<string, { rev?: string; text: string }>()
+
+  const images = new ImageMemory((path) => app.read(path))
 
   /** Reads a note embedded in another one. */
   async function readEmbedded(path: string): Promise<string> {
@@ -114,23 +118,34 @@
     })
     let active = true
     const urls: string[] = []
-    const loadImages = (root: HTMLElement) => {
+    const imageOf = (img: HTMLImageElement) => {
+      const path = img.dataset.path!
+      return images.get(path, untrack(() => app.index?.get(path)?.rev))
+    }
+    const near = whenNear(body.closest('main'), (img) => {
+      imageOf(img)
+        .then((blob) => {
+          if (!active) return
+          const url = URL.createObjectURL(imageBlob(blob, img.dataset.path!))
+          urls.push(url)
+          img.src = url
+        })
+        .catch(() => img.classList.add('missing'))
+    })
+    const loadImages = async (root: HTMLElement) => {
       // Images open in the viewer, from the keyboard too.
       for (const img of root.querySelectorAll('img')) if (!img.closest('a')) img.tabIndex = 0
-      for (const img of root.querySelectorAll<HTMLImageElement>('img[data-path]')) {
-        app
-          .read(img.dataset.path!)
-          .then(({ blob }) => {
-            if (!active) return
-            const url = URL.createObjectURL(imageBlob(blob, img.dataset.path!))
-            urls.push(url)
-            img.src = url
-          })
-          .catch(() => img.classList.add('missing'))
+      const found = [...root.querySelectorAll<HTMLImageElement>('img[data-path]')]
+      found.forEach(near.watch)
+      // To read the note offline, the images the user did not reach are needed
+      // too: fetch them one by one, behind the ones on screen.
+      for (const img of found) {
+        if (!active || !app.keepOffline || app.offline || app.demo) return
+        await imageOf(img).catch(() => {})
       }
     }
-    loadImages(el)
     untrack(() => {
+      void loadImages(el)
       void expandEmbeds(el, {
         from: entry?.path ?? path,
         index: app.index!,
@@ -138,12 +153,13 @@
         active: () => active,
         shown: (part) => {
           clipCode(part)
-          loadImages(part)
+          void loadImages(part)
         },
       })
     })
     return () => {
       active = false
+      near.stop()
       urls.forEach((u) => URL.revokeObjectURL(u))
     }
   })
@@ -154,7 +170,7 @@
     const target = heading ? body.ownerDocument.getElementById(heading) : null
     if (target) {
       openTo(target)
-      target.scrollIntoView()
+      return holdInView(target, body)
     } else {
       body.closest('main')?.scrollTo(0, 0)
     }

@@ -130,7 +130,8 @@ Chromium). Render them again after changing the title or colours.
 - Rendering: markdown-it plus small rules for wikilinks, embeds and tags,
   highlight.js for code, DOMPurify before anything reaches the page
   (`src/lib/markdown/`).
-- Images in notes are downloaded and shown as `blob:` URLs, so the CSP in
+- Images in notes are downloaded when they come near the screen, kept in memory
+  up to 64 MB (`src/lib/images.ts`) and shown as `blob:` URLs, so the CSP in
   `public/_headers` only allows the two Dropbox API hosts.
 
 ## Commands
