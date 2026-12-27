@@ -2,6 +2,10 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.2.1 (2026-12-27)
+
+- Turning offline reading on also keeps the images and embedded notes already seen since the app was opened
+
 ## 0.2.0 (2026-12-27)
 
 - The account menu shows the version, and an open app offers a button when a newer one is published

@@ -164,6 +164,25 @@
     }
   })
 
+  // What was read before the user turned offline reading on is only in memory:
+  // read it again, starting with what this note shows, so that it is kept.
+  let keeping = untrack(() => app.keepOffline)
+  $effect(() => {
+    const turnedOn = app.keepOffline && !keeping
+    keeping = app.keepOffline
+    if (turnedOn) untrack(keepShown)
+  })
+
+  async function keepShown() {
+    texts.clear()
+    images.clear()
+    const shown = [...(body?.querySelectorAll<HTMLElement>('[data-path], [data-embed]') ?? [])]
+    for (const file of new Set(shown.map((el) => el.dataset.path ?? el.dataset.embed!))) {
+      if (!app.keepOffline || app.demo) return
+      await app.read(file).catch(() => {})
+    }
+  }
+
   // Scroll to the heading in the address, or to the top of a new note.
   $effect(() => {
     if (!body || !html) return

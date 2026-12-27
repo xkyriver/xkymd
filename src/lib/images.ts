@@ -43,6 +43,12 @@ export class ImageMemory {
     return loading
   }
 
+  /** Forgets every image, so that each is read again when needed. */
+  clear(): void {
+    this.kept.clear()
+    this.total = 0
+  }
+
   private keep(key: string, file: ReadFile): void {
     this.drop(key)
     if (file.blob.size > this.max) return

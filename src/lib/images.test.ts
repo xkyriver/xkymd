@@ -25,6 +25,15 @@ describe('ImageMemory', () => {
     expect(read).toHaveBeenCalledTimes(3)
   })
 
+  it('reads again after being cleared', async () => {
+    const read = vi.fn(async () => ({ blob: blob(1), rev: '1' }))
+    const images = new ImageMemory(read)
+    await images.get('/N/a.png', '1')
+    images.clear()
+    await images.get('/N/a.png', '1')
+    expect(read).toHaveBeenCalledTimes(2)
+  })
+
   it('tries again after a failure', async () => {
     const read = vi.fn(async () => ({ blob: blob(1), rev: '1' })).mockRejectedValueOnce(new Error('offline'))
     const images = new ImageMemory(read)
