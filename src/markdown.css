@@ -146,6 +146,34 @@
   content: '↪ ';
 }
 
+/* An embedded note: a link to it, then its text. */
+.markdown .embed-note {
+  margin: 0 0 1em;
+  padding: 0.6rem 1rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface);
+}
+
+.markdown .embed-title {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.markdown .embed-title:hover {
+  text-decoration: underline;
+}
+
+.markdown .embed-body > :first-child {
+  margin-top: 0;
+}
+
+.markdown .embed-body > :last-child {
+  margin-bottom: 0;
+}
+
 .markdown .tag {
   display: inline-block;
   padding: 0 0.45em;

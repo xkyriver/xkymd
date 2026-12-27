@@ -203,7 +203,10 @@ function renderWikilink(token: Token, ctx: LinkContext): string {
   const href = isMarkdown(entry.path) ? noteHref(entry.path, heading) : '#'
   const file = isMarkdown(entry.path) ? '' : ` data-file="${esc(entry.path)}"`
   const cls = (token.meta?.embed ? 'internal embed' : 'internal') + (file ? ' file' : '')
-  return `<a class="${cls}" href="${esc(href)}"${file}>${esc(label)}</a>`
+  // expandEmbeds() puts the note, or the part after '#', in place of this link.
+  const part = hashAt < 0 ? '' : ref.slice(hashAt + 1).trim()
+  const embed = token.meta?.embed && !file ? ` data-embed="${esc(entry.path)}" data-part="${esc(part)}"` : ''
+  return `<a class="${cls}" href="${esc(href)}"${file}${embed}>${esc(label)}</a>`
 }
 
 // #tags: a '#' at the start or after a space, followed by letters, digits, _ - /,

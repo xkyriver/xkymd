@@ -2,6 +2,16 @@
   // Notes already read in this tab, by path, so going back is instant.
   // A newer revision in the index makes the copy stale.
   const texts = new Map<string, { rev?: string; text: string }>()
+
+  /** Reads a note embedded in another one. */
+  async function readEmbedded(path: string): Promise<string> {
+    const rev = app.index?.get(path)?.rev
+    const cached = texts.get(lower(path))
+    if (cached && (!rev || cached.rev === rev)) return cached.text
+    const text = await (await app.source!.read(path)).text()
+    texts.set(lower(path), { rev, text })
+    return text
+  }
 </script>
 
 <script lang="ts">
@@ -9,6 +19,7 @@
   import { app } from '../lib/app.svelte'
   import { locale, t } from '../lib/i18n/index.svelte'
   import { enhance, sanitize } from '../lib/markdown/dom'
+  import { expandEmbeds } from '../lib/markdown/embed'
   import { clipCode, foldSections, openIds, openTo, restoreOpen, showLevel } from '../lib/markdown/fold'
   import { isLongNote, loadFolds, saveFolds } from '../lib/settings'
   import { noteHref, render, type Rendered } from '../lib/markdown/render'
@@ -84,7 +95,8 @@
     })
   })
 
-  // After each render: callouts and tasks, folding, then images from Dropbox.
+  // After each render: callouts and tasks, folding, then images and embedded
+  // notes from Dropbox.
   $effect(() => {
     if (!body || !html) return
     body.innerHTML = html
@@ -97,20 +109,40 @@
       if (saved) restoreOpen(el, saved)
       else if (app.foldMode === 'always' || (app.foldMode === 'long' && isLongNote(text ?? ''))) showLevel(el, 1)
     })
-    // Images open in the viewer, from the keyboard too.
-    for (const img of body.querySelectorAll('img')) if (!img.closest('a')) img.tabIndex = 0
+    let active = true
     const urls: string[] = []
-    for (const img of body.querySelectorAll<HTMLImageElement>('img[data-path]')) {
-      app.source
-        ?.read(img.dataset.path!)
-        .then((blob) => {
-          const url = URL.createObjectURL(blob)
-          urls.push(url)
-          img.src = url
-        })
-        .catch(() => img.classList.add('missing'))
+    const loadImages = (root: HTMLElement) => {
+      // Images open in the viewer, from the keyboard too.
+      for (const img of root.querySelectorAll('img')) if (!img.closest('a')) img.tabIndex = 0
+      for (const img of root.querySelectorAll<HTMLImageElement>('img[data-path]')) {
+        app.source
+          ?.read(img.dataset.path!)
+          .then((blob) => {
+            if (!active) return
+            const url = URL.createObjectURL(blob)
+            urls.push(url)
+            img.src = url
+          })
+          .catch(() => img.classList.add('missing'))
+      }
     }
-    return () => urls.forEach((u) => URL.revokeObjectURL(u))
+    loadImages(el)
+    untrack(() => {
+      void expandEmbeds(el, {
+        from: entry?.path ?? path,
+        index: app.index!,
+        read: readEmbedded,
+        active: () => active,
+        shown: (part) => {
+          clipCode(part)
+          loadImages(part)
+        },
+      })
+    })
+    return () => {
+      active = false
+      urls.forEach((u) => URL.revokeObjectURL(u))
+    }
   })
 
   // Scroll to the heading in the address, or to the top of a new note.
