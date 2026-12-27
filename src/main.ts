@@ -2,7 +2,10 @@ import { mount } from 'svelte'
 import './app.css'
 import './markdown.css'
 import App from './App.svelte'
+import { applyTheme, loadTheme } from './lib/settings'
 import { updates } from './lib/update.svelte'
+
+applyTheme(loadTheme())
 
 // The app opens offline too. Not in development, where it would serve old code.
 if (import.meta.env.PROD) {

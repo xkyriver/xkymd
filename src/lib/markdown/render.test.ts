@@ -81,6 +81,8 @@ describe('render', () => {
   it('renders tags, but not numbers or headings markers', async () => {
     const el = await show('# #meet daily\n\nA #tag/nested and #1 and a#b')
     expect([...el.querySelectorAll('.tag')].map((t) => t.textContent)).toEqual(['#meet', '#tag/nested'])
+    expect(el.querySelector('p .tag')?.getAttribute('href')).toBe('#/search?q=%23tag%2Fnested')
+    expect((await show('[see #this](https://example.com)')).querySelectorAll('a')).toHaveLength(1)
     expect(el.querySelector('h1')?.id).toBe('meet-daily')
   })
 

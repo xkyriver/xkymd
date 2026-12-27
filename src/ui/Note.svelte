@@ -22,19 +22,20 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { app } from '../lib/app.svelte'
+  import { findIn, mark } from '../lib/find'
   import { locale, t } from '../lib/i18n/index.svelte'
   import { enhance, sanitize } from '../lib/markdown/dom'
   import { expandEmbeds } from '../lib/markdown/embed'
   import { clipCode, copyCode, foldSections, openIds, openTo, restoreOpen, showLevel } from '../lib/markdown/fold'
   import { isLongNote, loadFolds, loadPropertiesOpen, saveFolds, savePropertiesOpen } from '../lib/settings'
-  import { noteHref, render, type Rendered } from '../lib/markdown/render'
+  import { noteHref, render, searchHref, type Rendered } from '../lib/markdown/render'
   import { blocksOf, keepPlace } from '../lib/place'
   import { SourceError } from '../lib/source'
   import { dirname, imageBlob, lower, stripExtension } from '../lib/vault/paths'
   import ImageViewer from './ImageViewer.svelte'
   import { openFolders, setOpen } from './Tree.svelte'
 
-  let { path, heading }: { path: string; heading: string } = $props()
+  let { path, heading, query, showFolder }: { path: string; heading: string; query: string; showFolder: (path: string) => void } = $props()
 
   let text = $state<string | null>(null)
   let problem = $state('')
@@ -46,6 +47,9 @@
   let tocOpen = $state(false)
   let tocHeight = $state(0)
   let bar = $state<HTMLElement>()
+  let aside = $state<HTMLElement>()
+  /** Id of the heading being read, for the outline. */
+  let section = $state('')
   /** The image open in the full-screen viewer, if any. */
   let viewing = $state<{ src: string; name: string } | null>(null)
   const levels = $derived(Array.from({ length: Math.min(depth, 4) - 1 }, (_, i) => i + 2))
@@ -70,7 +74,7 @@
 
   const crumbs = $derived.by(() => {
     const shown = (entry?.path ?? path).slice(app.root.length).split('/').filter(Boolean)
-    return shown.slice(0, -1)
+    return shown.slice(0, -1).map((name, i) => ({ name, path: `${app.root}/${shown.slice(0, i + 1).join('/')}` }))
   })
   const title = $derived(stripExtension((entry?.path ?? path).split('/').pop() ?? ''))
   const modified = $derived(entry?.modified ? new Date(entry.modified).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
@@ -168,6 +172,7 @@
           clipCode(part)
           copyCode(part)
           void loadImages(part)
+          if (query) mark(findIn(el, query))
         },
       })
     })
@@ -198,13 +203,84 @@
   }
 
   // Go back to where the user was in this note, else to the heading in the
-  // address, else to the top.
+  // address, else to what was searched for, else to the top.
   $effect(() => {
     void path
     if (!body || !html) return
+    const main = body.closest('main')!
     const target = heading ? body.ownerDocument.getElementById(heading) : null
     if (target) openTo(target)
-    return keepPlace(body.closest('main')!, body, blocks, target)
+    const found = query ? findIn(body, query) : []
+    mark(found)
+    for (const range of found) openTo(range.startContainer.parentElement!)
+    if (found.length) reveal(found[0])
+    const start = target ? () => target.scrollIntoView() : found.length ? () => showRange(main, found[0]) : null
+    const stop = keepPlace(main, body, blocks, start)
+    return () => {
+      stop()
+      mark([])
+    }
+  })
+
+  /** Opens the callout or long code block that hides the range. */
+  function reveal(range: Range) {
+    const el = range.startContainer.parentElement!
+    el.closest('.callout.folded')?.classList.remove('folded')
+    if (el.closest('pre.clipped')) el.closest('.code-block')?.parentElement?.querySelector<HTMLElement>(':scope > .code-block:has(.clipped) + .code-more')?.click()
+  }
+
+  function showRange(main: HTMLElement, range: Range) {
+    const r = range.getBoundingClientRect()
+    // Gone when an embedded note took its place.
+    if (r.height) main.scrollTop += r.top - main.getBoundingClientRect().top - main.clientHeight / 3
+  }
+
+  // Follow the section being read in the outline.
+  $effect(() => {
+    if (!body || !html || toc.length < 3) return
+    const main = body.closest('main')!
+    const el = body
+    let frame = 0
+    const look = () => {
+      frame = 0
+      section = currentSection(main, el)
+    }
+    const later = () => (frame ||= requestAnimationFrame(look))
+    main.addEventListener('scroll', later, { passive: true })
+    // Folding moves the headings; "toggle" does not bubble.
+    el.addEventListener('toggle', later, true)
+    later()
+    return () => {
+      cancelAnimationFrame(frame)
+      main.removeEventListener('scroll', later)
+      el.removeEventListener('toggle', later, true)
+    }
+  })
+
+  function currentSection(main: HTMLElement, note: HTMLElement): string {
+    const box = main.getBoundingClientRect()
+    const shown = toc.flatMap((h) => {
+      const r = note.querySelector(`#${CSS.escape(h.id)}`)?.getBoundingClientRect()
+      return r?.height ? [{ id: h.id, top: r.top - box.top }] : []
+    })
+    // The last sections may be too short to reach the top of the screen.
+    if (main.scrollTop > 0 && main.scrollTop + main.clientHeight >= main.scrollHeight - 2) {
+      const visible = shown.filter((h) => h.top < box.height)
+      return (visible.find((h) => h.id === heading && h.top >= 0) ?? visible.at(-1))?.id ?? ''
+    }
+    // Below the bar, where a heading chosen in the outline stops.
+    return shown.findLast((h) => h.top <= 80)?.id ?? ''
+  }
+
+  // Keep the current section in view in a long outline.
+  $effect(() => {
+    void section
+    for (const box of [aside, tocOpen ? bar?.querySelector<HTMLElement>('.toc-panel') : null]) {
+      const row = box?.querySelector('[aria-current]')?.getBoundingClientRect()
+      if (!box || !row) continue
+      const r = box.getBoundingClientRect()
+      if (row.top < r.top || row.bottom > r.bottom) box.scrollTop += row.top - r.top - r.height / 2
+    }
   })
 
   /** Remembers the open sections once the user has folded or unfolded something. */
@@ -282,6 +358,10 @@
     select.value = ''
   }
 
+  function tagsOf(value: string): string[] {
+    return [...new Set(value.split(/[,\s]+/).filter(Boolean).map((v) => '#' + v.replace(/^#/, '')))]
+  }
+
   function toggleProperties(event: Event) {
     event.preventDefault()
     propertiesOpen = !propertiesOpen
@@ -304,7 +384,7 @@
 {#snippet outline()}
   <ul class="outline">
     {#each toc as h (h.id)}
-      <li class="level-{h.level}"><a href={noteHref(entry?.path ?? path, h.id)} onclick={pickHeading}>{h.text}</a></li>
+      <li class="level-{h.level}"><a href={noteHref(entry?.path ?? path, h.id)} aria-current={h.id === section ? 'location' : undefined} onclick={pickHeading}>{h.text}</a></li>
     {/each}
   </ul>
 {/snippet}
@@ -316,7 +396,7 @@
     <header class="note-head">
       {#if crumbs.length}
         <nav class="crumbs" aria-label={t('Folder')}>
-          {#each crumbs as c, i (i)}<span>{c}</span>{/each}
+          {#each crumbs as c (c.path)}<span><button type="button" class="link" title={t('Show in the folders')} onclick={() => showFolder(c.path)}>{c.name}</button></span>{/each}
         </nav>
       {/if}
       <div class="meta">
@@ -340,7 +420,7 @@
         <dl>
           {#each rendered.properties as [key, value] (key)}
             <dt>{key}</dt>
-            <dd>{#if /^https?:\/\//.test(value)}<a href={value} target="_blank" rel="noopener noreferrer">{value}</a>{:else}{value}{/if}</dd>
+            <dd>{#if /^tags?$/i.test(key)}{#each tagsOf(value) as tag (tag)}<a class="tag" href={searchHref(tag)}>{tag}</a>{/each}{:else if /^https?:\/\//.test(value)}<a href={value} target="_blank" rel="noopener noreferrer">{value}</a>{:else}{value}{/if}</dd>
           {/each}
         </dl>
       </details>
@@ -380,7 +460,7 @@
   </article>
 
   {#if toc.length > 2}
-    <aside class="toc" aria-label={t('On this page')}>
+    <aside class="toc" bind:this={aside} aria-label={t('On this page')}>
       <p class="toc-title">{t('On this page')}</p>
       {@render outline()}
     </aside>

@@ -99,18 +99,19 @@
   outline: 1px dashed var(--danger);
 }
 
-.markdown mark {
-  background: #fff3a3;
-  color: #18202c;
+.markdown mark,
+.results mark {
+  background: light-dark(#fff3a3, #6b5b12);
+  color: var(--text);
   padding: 0 0.15em;
   border-radius: 3px;
 }
 
-@media (prefers-color-scheme: dark) {
-  .markdown mark {
-    background: #6b5b12;
-    color: var(--text);
-  }
+/* What the user searched for (src/lib/find.ts) */
+
+::highlight(found) {
+  background-color: light-dark(#ffd54a, #8a6a00);
+  color: light-dark(#18202c, #ffffff);
 }
 
 /* Links */
@@ -174,8 +175,10 @@
   margin-bottom: 0;
 }
 
-.markdown .tag {
+.markdown .tag,
+.properties .tag {
   display: inline-block;
+  text-decoration: none;
   padding: 0 0.45em;
   border-radius: 999px;
   background: var(--accent-soft);
@@ -183,6 +186,10 @@
   font-size: 0.85em;
   font-weight: 600;
   line-height: 1.6;
+}
+
+a.tag:hover {
+  text-decoration: underline;
 }
 
 .markdown h1 .tag,
@@ -365,14 +372,14 @@
 .markdown .hljs-built_in,
 .markdown .hljs-section,
 .markdown .hljs-name {
-  color: #b42d7a;
+  color: light-dark(#b42d7a, #ff7ab8);
 }
 
 .markdown .hljs-string,
 .markdown .hljs-attr,
 .markdown .hljs-template-variable,
 .markdown .hljs-addition {
-  color: #1d7a3a;
+  color: light-dark(#1d7a3a, #7ee0a0);
 }
 
 .markdown .hljs-number,
@@ -380,50 +387,18 @@
 .markdown .hljs-variable,
 .markdown .hljs-symbol,
 .markdown .hljs-attribute {
-  color: #9a5b00;
+  color: light-dark(#9a5b00, #f1b560);
 }
 
 .markdown .hljs-title,
 .markdown .hljs-type,
 .markdown .hljs-function,
 .markdown .hljs-meta {
-  color: #2459c4;
+  color: light-dark(#2459c4, #7aa8ff);
 }
 
 .markdown .hljs-deletion {
   color: var(--danger);
-}
-
-@media (prefers-color-scheme: dark) {
-  .markdown .hljs-keyword,
-  .markdown .hljs-selector-tag,
-  .markdown .hljs-built_in,
-  .markdown .hljs-section,
-  .markdown .hljs-name {
-    color: #ff7ab8;
-  }
-
-  .markdown .hljs-string,
-  .markdown .hljs-attr,
-  .markdown .hljs-template-variable,
-  .markdown .hljs-addition {
-    color: #7ee0a0;
-  }
-
-  .markdown .hljs-number,
-  .markdown .hljs-literal,
-  .markdown .hljs-variable,
-  .markdown .hljs-symbol,
-  .markdown .hljs-attribute {
-    color: #f1b560;
-  }
-
-  .markdown .hljs-title,
-  .markdown .hljs-type,
-  .markdown .hljs-function,
-  .markdown .hljs-meta {
-    color: #7aa8ff;
-  }
 }
 
 /* Sections folded by heading (src/lib/markdown/fold.ts) */

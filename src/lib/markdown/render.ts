@@ -31,11 +31,16 @@ interface Env extends MdEnv {
   headings: Heading[]
 }
 
-/** Hash route that opens a note, optionally at a heading. */
-export function noteHref(path: string, heading?: string): string {
+/** Hash route that opens a note, optionally at a heading or where the text searched for is. */
+export function noteHref(path: string, heading?: string, query?: string): string {
   const params = new URLSearchParams({ p: path })
   if (heading) params.set('h', slug(heading))
+  if (query) params.set('q', query)
   return '#/view?' + params.toString()
+}
+
+export function searchHref(query: string): string {
+  return '#/search?' + new URLSearchParams({ q: query }).toString()
 }
 
 /** Heading anchor: lower case, spaces to dashes, letters, digits, '-' and '_' only. */
@@ -88,7 +93,12 @@ md.block.ruler.before('fence', 'comment', commentBlock, { alt: ['paragraph', 'bl
 md.inline.ruler.before('emphasis', 'comment', commentRule)
 
 md.renderer.rules.wikilink = (tokens, i, _o, env) => renderWikilink(tokens[i], (env as Env).ctx)
-md.renderer.rules.tag = (tokens, i) => `<span class="tag">#${md.utils.escapeHtml(tokens[i].content)}</span>`
+md.renderer.rules.tag = (tokens, i) => {
+  const tag = '#' + tokens[i].content
+  const text = md.utils.escapeHtml(tag)
+  // Inside a link, the link wins.
+  return tokens[i].meta?.inLink ? `<span class="tag">${text}</span>` : `<a class="tag" href="${md.utils.escapeHtml(searchHref(tag))}">${text}</a>`
+}
 
 const defaultLinkOpen = md.renderer.rules.link_open ?? ((t, i, o, _e, s) => s.renderToken(t, i, o))
 md.renderer.rules.link_open = (tokens, i, options, mdEnv, self) => {
@@ -256,6 +266,7 @@ function tagRule(state: StateInline, silent: boolean): boolean {
   if (!silent) {
     const token = state.push('tag', '', 0)
     token.content = m[1]
+    token.meta = { inLink: state.linkLevel > 0 }
   }
   state.pos += m[0].length
   return true

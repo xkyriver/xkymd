@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // @vitest-environment-options { "url": "http://localhost/app/" }
 import { flushSync, mount, tick, unmount } from 'svelte'
-import { expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { app } from '../lib/app.svelte'
 import type { Source } from '../lib/source'
 import { VaultIndex, type Entry } from '../lib/vault/index'
@@ -10,7 +10,10 @@ import { reactiveProps } from './props.test-helper.svelte'
 
 const note = (name: string): Entry => ({ kind: 'file', path: `/N/${name}.md`, name: `${name}.md` })
 
-it('drops an answer that arrives after the query changed', async () => {
+beforeEach(() => void vi.useFakeTimers())
+afterEach(() => void vi.useRealTimers())
+
+it('searches inside notes once the user stops typing, and drops late answers', async () => {
   const answers = new Map<string, (found: Entry[]) => void>()
   app.index = new VaultIndex('/N')
   app.source = {
@@ -18,26 +21,29 @@ it('drops an answer that arrives after the query changed', async () => {
     searchContent: (q: string) => new Promise<Entry[]>((resolve) => answers.set(q, resolve)),
   } as unknown as Source
 
-  const props = reactiveProps({ query: 'old' })
+  const props = reactiveProps({ query: 'ol' })
   const view = mount(Search, { target: document.body, props })
-  const button = () => document.querySelector('button')!
+  const type = async (query: string, wait: number) => {
+    flushSync(() => (props.query = query))
+    await vi.advanceTimersByTimeAsync(wait)
+  }
   const answer = async (q: string, name: string) => {
     answers.get(q)!([note(name)])
-    await new Promise((r) => setTimeout(r))
+    await vi.advanceTimersByTimeAsync(0)
     await tick()
   }
 
   flushSync()
-  button().click()
-  flushSync(() => (props.query = 'new'))
-  expect(button().disabled).toBe(false)
-  button().click()
+  await type('ol', 100)
+  await type('old', 500)
+  await type('new', 500)
+  expect([...answers.keys()]).toEqual(['old', 'new'])
 
   await answer('old', 'Stale')
   expect(document.body.textContent).not.toContain('Stale')
-  expect(button().disabled).toBe(true)
-
-  await answer('new', 'Fresh')
-  expect(document.body.textContent).toContain('Fresh')
+  await answer('new', 'Fresh news')
+  const link = document.querySelector('.results a')!
+  expect(link.getAttribute('href')).toBe('#/view?p=%2FN%2FFresh+news.md&q=new')
+  expect(link.querySelector('mark')?.textContent).toBe('new')
   await unmount(view)
 })

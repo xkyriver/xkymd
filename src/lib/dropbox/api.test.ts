@@ -56,6 +56,14 @@ describe('DropboxSource', () => {
     expect(await new DropboxSource(session, '/N').list('old')).toMatchObject({ reset: true, cursor: 'new' })
   })
 
+  it('searches the root for the word of a tag', async () => {
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => json({ matches: [{ metadata: { '.tag': 'metadata', metadata: md('a.md') } }] }))
+    vi.stubGlobal('fetch', fetch)
+    const found = await new DropboxSource(session, '/N').searchContent('#work/plan')
+    expect(found.map((e) => e.path)).toEqual(['/N/a.md'])
+    expect(JSON.parse(fetch.mock.calls[0][1].body as string)).toMatchObject({ query: 'work/plan', options: { path: '/N' } })
+  })
+
   it('refreshes a rejected token once, then asks to sign in again', async () => {
     const accessToken = vi.fn(async () => 'token')
     const source = new DropboxSource({ accessToken } as unknown as Session, '/N')

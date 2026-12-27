@@ -164,7 +164,8 @@ export class DropboxSource implements Source {
   async searchContent(query: string): Promise<Entry[]> {
     type Match = { metadata: { '.tag': string; metadata: Metadata } }
     const body = await this.rpc<{ matches: Match[] }>('files/search_v2', {
-      query,
+      // Dropbox searches words, not Obsidian's tags.
+      query: query.replace(/(^|\s)#/g, '$1'),
       options: { path: this.root, max_results: 50, file_status: 'active', filename_only: false, file_extensions: ['md'] },
     })
     return body.matches

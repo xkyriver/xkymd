@@ -42,7 +42,7 @@
           onclick={() => setOpen(key, !open)}
         >
           <span class="chevron" aria-hidden="true"></span>
-          <span class="label">{entry.name}</span>
+          <span class="label" title={entry.name}>{entry.name}</span>
         </button>
         {#if open}
           <Self dir={entry.path} {current} depth={depth + 1} />
@@ -51,7 +51,7 @@
     {:else}
       <li>
         <a class={['row note', { current: key === lower(current) }]} aria-current={key === lower(current) ? 'page' : undefined} href={noteHref(entry.path)}>
-          <span class="label">{stripExtension(entry.name)}</span>
+          <span class="label" title={stripExtension(entry.name)}>{stripExtension(entry.name)}</span>
         </a>
       </li>
     {/if}

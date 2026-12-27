@@ -39,18 +39,18 @@ export function goTo(place: Place, scroller: HTMLElement, blocks: HTMLElement[])
 }
 
 /**
- * Starts a page where the user left it, else at `heading`, else at the top,
+ * Starts a page where the user left it, else where `start` scrolls, else at the top,
  * and from then on saves the position in this entry of the history.
  */
-export function keepPlace(scroller: HTMLElement, content: HTMLElement, blocks: HTMLElement[] = [], heading: HTMLElement | null = null): () => void {
+export function keepPlace(scroller: HTMLElement, content: HTMLElement, blocks: HTMLElement[] = [], start: (() => void) | null = null): () => void {
   const saved = (history.state as { place?: Place } | null)?.place
   const page = location.href
   let timer = 0
   // Until the page settles, its scrolling is ours and not the user's.
-  let settling = !!(saved || heading)
+  let settling = !!(saved || start)
   let stop = () => {}
   if (saved) stop = holdInView(() => goTo(saved, scroller, blocks), content, () => (settling = false))
-  else if (heading) stop = holdInView(() => heading.scrollIntoView(), content, () => (settling = false))
+  else if (start) stop = holdInView(start, content, () => (settling = false))
   else scroller.scrollTo(0, 0)
 
   const save = () => {

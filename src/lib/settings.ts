@@ -17,6 +17,27 @@ export function saveRoot(accountId: string, root: string): void {
   localStorage.setItem(key(accountId), normalize(root) ?? '')
 }
 
+// Light or dark.
+
+export type Theme = 'auto' | 'light' | 'dark'
+
+const THEME_KEY = 'xkymd.theme'
+
+/** "auto" follows the device. */
+export function loadTheme(): Theme {
+  const v = localStorage.getItem(THEME_KEY)
+  return v === 'light' || v === 'dark' ? v : 'auto'
+}
+
+export function saveTheme(theme: Theme): void {
+  localStorage.setItem(THEME_KEY, theme)
+}
+
+/** The styles follow `color-scheme`, which app.css sets from this attribute. */
+export function applyTheme(theme: Theme): void {
+  document.documentElement.dataset.theme = theme
+}
+
 // The properties (front matter) above a note.
 
 const PROPERTIES_KEY = 'xkymd.properties'

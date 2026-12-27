@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { DemoSource } from './demo/source'
-import { loadPropertiesOpen, loadRoot, savePropertiesOpen, saveRoot } from './settings'
+import { applyTheme, loadPropertiesOpen, loadRoot, loadTheme, savePropertiesOpen, saveRoot, saveTheme } from './settings'
 
 describe('root choice', () => {
   it('is remembered per account, with "" for the whole Dropbox', () => {
@@ -24,6 +24,15 @@ describe('root choice', () => {
     const source = new DemoSource()
     expect((await source.listFolders('')).map((f) => f.path)).toEqual(['/Demo'])
     expect((await source.listFolders('/Demo')).map((f) => f.name)).toEqual(['Daily', 'MediaFiles', 'People', 'Projects'])
+  })
+})
+
+describe('theme', () => {
+  it('follows the device until the user chooses', () => {
+    expect(loadTheme()).toBe('auto')
+    saveTheme('dark')
+    applyTheme(loadTheme())
+    expect(document.documentElement.dataset.theme).toBe('dark')
   })
 })
 

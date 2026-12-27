@@ -1,6 +1,6 @@
 import type { Change, Entry } from '../vault/index'
 import { SourceError, type Account, type Listing, type Source } from '../source'
-import { basename, dirname, isInside, isMarkdown, lower } from '../vault/paths'
+import { basename, dirname, fold, isInside, isMarkdown, lower } from '../vault/paths'
 import { DEMO_FILES, DEMO_ROOT } from './vault'
 import { t } from '../i18n/index.svelte'
 
@@ -65,9 +65,9 @@ export class DemoSource implements Source {
   }
 
   async searchContent(query: string): Promise<Entry[]> {
-    const q = query.toLowerCase()
+    const words = fold(query.replace(/(^|\s)#/g, '$1')).split(/\s+/)
     return Object.entries(this.files)
-      .filter(([path, text]) => isInside(path, this.root) && isMarkdown(path) && text.toLowerCase().includes(q))
+      .filter(([path, text]) => isInside(path, this.root) && isMarkdown(path) && words.every((w) => fold(text).includes(w)))
       .map(([path]) => ({ kind: 'file' as const, path, name: basename(path) }))
   }
 

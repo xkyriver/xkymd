@@ -4,7 +4,7 @@ import { DEMO_ROOT } from './demo/vault'
 import { DropboxSource } from './dropbox/api'
 import { finishSignIn, loadTokens, Session, startSignIn } from './dropbox/auth'
 import { clearKept, keptFiles, loadKeepOffline, readKept, saveKeepOffline, type ReadFile } from './offline'
-import { forgetFolds, loadFoldMode, loadRoot, saveFoldMode, saveRoot, type FoldMode } from './settings'
+import { applyTheme, forgetFolds, loadFoldMode, loadRoot, loadTheme, saveFoldMode, saveRoot, saveTheme, type FoldMode, type Theme } from './settings'
 import { SourceError, type Account, type Source } from './source'
 import { VaultIndex, vaultMarkers } from './vault/index'
 import { lower } from './vault/paths'
@@ -26,6 +26,7 @@ class AppState {
   recent = $state<string[]>(loadRecent())
   /** When notes open folded. */
   foldMode = $state<FoldMode>(loadFoldMode())
+  theme = $state<Theme>(loadTheme())
   /** Whether notes the user opens are kept in this browser, to read offline. */
   keepOffline = $state(loadKeepOffline())
   /** Dropbox did not answer last time: what shows may be old. */
@@ -105,6 +106,12 @@ class AppState {
   setFoldMode(mode: FoldMode): void {
     this.foldMode = mode
     saveFoldMode(mode)
+  }
+
+  setTheme(theme: Theme): void {
+    this.theme = theme
+    saveTheme(theme)
+    applyTheme(theme)
   }
 
   /** Turns keeping notes for offline reading on, starting with the recent ones, or off, deleting them. */

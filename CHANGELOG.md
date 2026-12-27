@@ -2,6 +2,14 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.5.0 (2026-12-27)
+
+- Search looks inside notes too, without a second step, and opens them where the text is, highlighted
+- The folders above a note and its tags can be clicked
+- Long names take up to two lines in the folder tree
+- The outline shows the section being read
+- The theme can be light, dark or the same as the device
+
 ## 0.4.0 (2026-12-27)
 
 - On phones, the properties of a note take one line until opened

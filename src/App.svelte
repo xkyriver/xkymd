@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { app } from './lib/app.svelte'
-  import { go, router, searchHref } from './lib/router.svelte'
+  import { go, router } from './lib/router.svelte'
   import { i18n, LANGS, setLang, t, type Lang } from './lib/i18n/index.svelte'
+  import { searchHref } from './lib/markdown/render'
   import { keepPlace } from './lib/place'
-  import type { FoldMode } from './lib/settings'
+  import type { FoldMode, Theme } from './lib/settings'
   import { updates } from './lib/update.svelte'
   import { dirname, lower } from './lib/vault/paths'
   import Home from './ui/Home.svelte'
@@ -29,9 +30,11 @@
   const current = $derived(router.route.view === 'note' ? router.route.path : '')
 
   // Close the drawer on small screens once a note is chosen,
-  // and empty the search box once the search page is left.
+  // and show in the search box what the search page is about.
   $effect(() => {
-    if (router.route.view !== 'search') query = ''
+    const asked = router.route.view === 'search' ? router.route.query : ''
+    // Not while typing: a space at the end would be lost.
+    if (untrack(() => query.trim()) !== asked) query = asked
     menuOpen = false
   })
 
@@ -132,6 +135,14 @@
               </select>
             </label>
             <label class="setting">
+              <span>{t('Theme')}</span>
+              <select value={app.theme} onchange={(e) => app.setTheme(e.currentTarget.value as Theme)}>
+                <option value="auto">{t('Same as the device')}</option>
+                <option value="light">{t('Light')}</option>
+                <option value="dark">{t('Dark')}</option>
+              </select>
+            </label>
+            <label class="setting">
               <span>{t('Language')}</span>
               <select value={i18n.lang} onchange={(e) => setLang(e.currentTarget.value as Lang)}>
                 {#each LANGS as l (l.value)}<option value={l.value}>{l.label}</option>{/each}
@@ -176,7 +187,7 @@
         <p class="offline" role="status">{app.keepOffline ? t('Offline: showing the notes kept in this browser.') : t('Offline: notes cannot be opened until Dropbox answers.')}</p>
       {/if}
       {#if router.route.view === 'note'}
-        <Note path={router.route.path} heading={router.route.heading} />
+        <Note path={router.route.path} heading={router.route.heading} query={router.route.query} {showFolder} />
       {:else if router.route.view === 'search'}
         <Search query={router.route.query} />
       {:else}
