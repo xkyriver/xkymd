@@ -135,6 +135,9 @@ Chromium). Render them again after changing the title or colours.
 
 ## Commands
 
+GitHub Actions runs the type check, the tests and the build on every push and
+pull request (`.github/workflows/ci.yml`). It has no secrets and does not deploy.
+
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Dev server on port 5174 (the registered redirect URI is `/app/`) |
