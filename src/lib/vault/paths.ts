@@ -86,3 +86,11 @@ export function localDropboxPath(ref: string): string | null {
   const m = /^(?:file:\/\/)?\/(?:home|Users)\/[^/]+\/Dropbox(\/.*)$/i.exec(ref)
   return m ? normalize(decodeRef(m[1])) : null
 }
+
+/**
+ * A blob an <img> can show. Dropbox sends every file as application/octet-stream;
+ * browsers recognize PNG or JPEG by their bytes, but SVG only by its type.
+ */
+export function imageBlob(blob: Blob, path: string): Blob {
+  return /\.svg$/i.test(path) ? new Blob([blob], { type: 'image/svg+xml' }) : blob
+}

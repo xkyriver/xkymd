@@ -25,7 +25,7 @@
   import { isLongNote, loadFolds, saveFolds } from '../lib/settings'
   import { noteHref, render, type Rendered } from '../lib/markdown/render'
   import { SourceError } from '../lib/source'
-  import { dirname, lower, stripExtension } from '../lib/vault/paths'
+  import { dirname, imageBlob, lower, stripExtension } from '../lib/vault/paths'
   import ImageViewer from './ImageViewer.svelte'
   import { openFolders, setOpen } from './Tree.svelte'
 
@@ -122,7 +122,7 @@
           .read(img.dataset.path!)
           .then(({ blob }) => {
             if (!active) return
-            const url = URL.createObjectURL(blob)
+            const url = URL.createObjectURL(imageBlob(blob, img.dataset.path!))
             urls.push(url)
             img.src = url
           })

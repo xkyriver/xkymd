@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { VaultIndex, vaultMarkers, type Change } from './index'
-import { join, localDropboxPath, normalize } from './paths'
+import { imageBlob, join, localDropboxPath, normalize } from './paths'
 
 const file = (path: string): Change => ({ kind: 'file', path, name: path.slice(path.lastIndexOf('/') + 1) })
 const folder = (path: string): Change => ({ kind: 'folder', path, name: path.slice(path.lastIndexOf('/') + 1) })
@@ -24,6 +24,14 @@ function vault() {
 }
 
 describe('paths', () => {
+  it('gives SVG files, which Dropbox sends untyped, the type an <img> needs', async () => {
+    const raw = new Blob(['<svg/>'], { type: 'application/octet-stream' })
+    const svg = imageBlob(raw, '/N/Drawing.SVG')
+    expect(svg.type).toBe('image/svg+xml')
+    expect(await svg.text()).toBe('<svg/>')
+    expect(imageBlob(raw, '/N/photo.png')).toBe(raw)
+  })
+
   it('normalizes and refuses to climb above the root', () => {
     expect(normalize('/a/./b/../c//d')).toBe('/a/c/d')
     expect(normalize('/a/../..')).toBeNull()
