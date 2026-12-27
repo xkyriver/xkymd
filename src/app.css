@@ -788,6 +788,16 @@ main {
   color: var(--text);
 }
 
+/* Shown above the page while Dropbox does not answer. */
+
+.offline {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  font-size: 0.875rem;
+}
+
 /* Folding toolbar, kept in view while scrolling a long note. */
 
 .fold-bar {

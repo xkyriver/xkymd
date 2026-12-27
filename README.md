@@ -73,6 +73,18 @@ blocks longer than 25 lines show their first lines and a button for the rest.
   address) unfolds the sections that hold it. Ctrl+F also finds text in
   folded sections; Chrome unfolds the section with the match.
 
+## Reading offline
+
+`public/sw.js` keeps the app's own files, so `/app/` opens without a
+connection. It is registered in production builds only and never sees notes.
+
+Notes are kept only when the user turns on **Keep opened notes to read
+offline** in the account menu (`src/lib/offline.ts`): the notes and images
+they open from then on, plus their recent notes, go to IndexedDB. The least
+recently opened are dropped above 500 files or 200 MB; files over 20 MB are
+not kept. Everything is deleted when they turn it off, change folder or sign
+out, and when Dropbox ends the session.
+
 ## Language
 
 The app speaks English or European Portuguese (informal "tu"). It follows

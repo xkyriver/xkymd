@@ -8,8 +8,9 @@
     const rev = app.index?.get(path)?.rev
     const cached = texts.get(lower(path))
     if (cached && (!rev || cached.rev === rev)) return cached.text
-    const text = await (await app.source!.read(path)).text()
-    texts.set(lower(path), { rev, text })
+    const file = await app.read(path)
+    const text = await file.blob.text()
+    texts.set(lower(path), { rev: file.rev, text })
     return text
   }
 </script>
@@ -67,6 +68,8 @@
   $effect(() => {
     const p = path
     const rev = entry?.rev
+    // Try again once Dropbox answers.
+    void app.offline
     const cached = texts.get(lower(p))
     problem = ''
     viewing = null
@@ -74,10 +77,10 @@
       text = cached.text
     } else {
       if (!cached) text = null
-      app.source
-        ?.read(p)
-        .then((blob) => blob.text())
-        .then((t) => {
+      app
+        .read(p)
+        .then(async (file) => ({ rev: file.rev, text: await file.blob.text() }))
+        .then(({ rev, text: t }) => {
           texts.set(lower(p), { rev, text: t })
           if (p === path) text = t
         })
@@ -115,9 +118,9 @@
       // Images open in the viewer, from the keyboard too.
       for (const img of root.querySelectorAll('img')) if (!img.closest('a')) img.tabIndex = 0
       for (const img of root.querySelectorAll<HTMLImageElement>('img[data-path]')) {
-        app.source
-          ?.read(img.dataset.path!)
-          .then((blob) => {
+        app
+          .read(img.dataset.path!)
+          .then(({ blob }) => {
             if (!active) return
             const url = URL.createObjectURL(blob)
             urls.push(url)

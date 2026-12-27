@@ -3,9 +3,11 @@ import { DemoSource } from './demo/source'
 import { DEMO_ROOT } from './demo/vault'
 import { DropboxSource } from './dropbox/api'
 import { finishSignIn, loadTokens, Session, startSignIn } from './dropbox/auth'
+import { clearKept, keptFiles, loadKeepOffline, readKept, saveKeepOffline, type ReadFile } from './offline'
 import { forgetFolds, loadFoldMode, loadRoot, saveFoldMode, saveRoot, type FoldMode } from './settings'
 import { SourceError, type Account, type Source } from './source'
 import { VaultIndex, vaultMarkers } from './vault/index'
+import { lower } from './vault/paths'
 
 const APP_KEY = import.meta.env.VITE_DROPBOX_APP_KEY ?? ''
 const DEMO = new URLSearchParams(location.search).has('demo')
@@ -24,6 +26,10 @@ class AppState {
   recent = $state<string[]>(loadRecent())
   /** When notes open folded. */
   foldMode = $state<FoldMode>(loadFoldMode())
+  /** Whether notes the user opens are kept in this browser, to read offline. */
+  keepOffline = $state(loadKeepOffline())
+  /** Dropbox did not answer last time: what shows may be old. */
+  offline = $state(false)
   index: VaultIndex | null = null
   source: Source | null = null
   /** Set while the user picks a folder although one is already chosen, so they can cancel. */
@@ -92,6 +98,7 @@ class AppState {
   async chooseRoot(root: string): Promise<void> {
     saveRoot(this.accountId, root)
     await clearListings()
+    await clearKept()
     location.replace(this.demo ? '/app/?demo' : '/app/')
   }
 
@@ -100,11 +107,37 @@ class AppState {
     saveFoldMode(mode)
   }
 
+  /** Turns keeping notes for offline reading on, starting with the recent ones, or off, deleting them. */
+  async setKeepOffline(on: boolean): Promise<void> {
+    this.keepOffline = on
+    saveKeepOffline(on)
+    if (!on) return clearKept()
+    for (const path of [...this.recent]) {
+      if (!this.keepOffline) return
+      if (this.index?.get(path)) await this.read(path).catch(() => {})
+    }
+  }
+
+  /** Reads a file of the root, from the copy kept in this browser if there is a current one. */
+  async read(path: string): Promise<ReadFile> {
+    const rev = this.index?.get(path)?.rev
+    try {
+      return await readKept(this.source!, { key: `${this.cacheKey}|${lower(path)}`, path, rev }, keptFiles, () => !this.demo && loadKeepOffline())
+    } catch (e) {
+      if (e instanceof SourceError && e.kind === 'offline') this.offline = true
+      throw e
+    }
+  }
+
   private loadAccount(): void {
     this.source?.account().then((a) => (this.account = a), () => {})
   }
 
   async signOut(): Promise<void> {
+    // First, so that a download still under way is not kept.
+    this.keepOffline = false
+    saveKeepOffline(false)
+    await clearKept()
     await this.source?.signOut()
     await clearListings()
     localStorage.removeItem(RECENT_KEY)
@@ -129,6 +162,8 @@ class AppState {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') void this.sync()
     })
+    window.addEventListener('online', () => void this.sync())
+    window.addEventListener('offline', () => (this.offline = true))
   }
 
   /** Fetches what changed in Dropbox since the last listing. */
@@ -137,6 +172,7 @@ class AppState {
     this.syncing = true
     try {
       const listing = await this.source.list(this.cursor || undefined)
+      this.offline = false
       if (listing.reset || !this.index) this.index = new VaultIndex(this.source.root, listing.changes)
       else this.index.apply(listing.changes)
       const changed = listing.reset || listing.changes.length > 0
@@ -151,6 +187,7 @@ class AppState {
         })
       }
     } catch (e) {
+      if (e instanceof SourceError && e.kind === 'offline') this.offline = true
       if (this.status !== 'ready' && e instanceof SourceError && e.kind === 'not-found') {
         // The chosen folder was moved or deleted: ask again.
         this.error = e.message
@@ -167,6 +204,9 @@ class AppState {
 
   fail(e: unknown): void {
     if (e instanceof SourceError && e.kind === 'signed-out') {
+      // Dropbox ended the session, perhaps because the user removed the app
+      // there: do not leave notes behind.
+      void clearKept()
       this.status = 'signed-out'
       return
     }

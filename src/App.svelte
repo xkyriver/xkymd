@@ -84,6 +84,13 @@
                 {#each LANGS as l (l.value)}<option value={l.value}>{l.label}</option>{/each}
               </select>
             </label>
+            {#if !app.demo}
+              <label class="setting">
+                <span>{t('Keep opened notes to read offline')}</span>
+                <input type="checkbox" checked={app.keepOffline} onchange={(e) => app.setKeepOffline(e.currentTarget.checked)} />
+              </label>
+              {#if app.keepOffline}<p class="muted small">{t('Kept in this browser until you sign out or turn this off.')}</p>{/if}
+            {/if}
             <div class="popover-actions">
               <button class="secondary" onclick={() => { accountOpen = false; app.changeRoot() }}>{t('Change folder')}</button>
               <button class="secondary" onclick={() => { accountOpen = false; app.sync() }} disabled={app.syncing}>
@@ -103,6 +110,9 @@
     <button class="scrim" aria-label={t('Close folders')} tabindex="-1" onclick={() => (menuOpen = false)}></button>
 
     <main>
+      {#if app.offline && !app.demo}
+        <p class="offline" role="status">{app.keepOffline ? t('Offline: showing the notes kept in this browser.') : t('Offline: notes cannot be opened until Dropbox answers.')}</p>
+      {/if}
       {#if router.route.view === 'note'}
         <Note path={router.route.path} heading={router.route.heading} />
       {:else if router.route.view === 'search'}

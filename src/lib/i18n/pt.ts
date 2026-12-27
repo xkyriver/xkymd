@@ -107,6 +107,13 @@ export const PT: Record<string, string> = {
   Fit: 'Ajustar',
   'Close image': 'Fechar imagem',
 
+  // Offline
+  'Keep opened notes to read offline': 'Guardar as notas abertas para ler sem internet',
+  'Kept in this browser until you sign out or turn this off.': 'Ficam neste browser até saíres ou desligares esta opção.',
+  'Offline: showing the notes kept in this browser.': 'Sem ligação: a mostrar as notas guardadas neste browser.',
+  'Offline: notes cannot be opened until Dropbox answers.': 'Sem ligação: não é possível abrir notas até o Dropbox responder.',
+  'You are offline, and this file is not kept in this browser.': 'Estás sem ligação e este ficheiro não está guardado neste browser.',
+
   // Errors
   'Sign in to Dropbox again.': 'Entra de novo no Dropbox.',
   'Could not reach Dropbox. Check your connection.': 'Não foi possível contactar o Dropbox. Verifica a ligação.',
