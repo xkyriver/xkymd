@@ -6,6 +6,7 @@ import { finishSignIn, loadTokens, Session, startSignIn } from './dropbox/auth'
 import { clearKept, keptFiles, loadKeepOffline, readKept, saveKeepOffline, type ReadFile } from './offline'
 import { applyTheme, forgetFolds, loadFoldMode, loadRoot, loadTheme, saveFoldMode, saveRoot, saveTheme, type FoldMode, type Theme } from './settings'
 import { SourceError, type Account, type Source } from './source'
+import { NoteTexts } from './texts.svelte'
 import { VaultIndex, vaultMarkers } from './vault/index'
 import { lower } from './vault/paths'
 
@@ -31,6 +32,8 @@ class AppState {
   keepOffline = $state(loadKeepOffline())
   /** Dropbox did not answer last time: what shows may be old. */
   offline = $state(false)
+  /** The text of every note, to search it in this browser. */
+  readonly texts = new NoteTexts()
   index: VaultIndex | null = null
   source: Source | null = null
   /** Set while the user picks a folder although one is already chosen, so they can cancel. */
@@ -100,6 +103,7 @@ class AppState {
     saveRoot(this.accountId, root)
     await clearListings()
     await clearKept()
+    await this.texts.clear()
     location.replace(this.demo ? '/app/?demo' : '/app/')
   }
 
@@ -125,14 +129,28 @@ class AppState {
     }
   }
 
+  /** Turns searching in this browser on, downloading the text of every note, or off, deleting it. */
+  async setSearchTexts(on: boolean): Promise<void> {
+    await this.texts.setOn(on)
+    this.updateTexts()
+  }
+
+  private updateTexts(): void {
+    const { source, index } = this
+    if (source && index && !this.demo) void this.texts.update(index, (path) => source.read(path))
+  }
+
   /** Reads a file of the root, from the copy kept in this browser if there is a current one. */
   async read(path: string): Promise<ReadFile> {
     const rev = this.index?.get(path)?.rev
     try {
       return await readKept(this.source!, { key: `${this.cacheKey}|${lower(path)}`, path, rev }, keptFiles, () => !this.demo && loadKeepOffline())
     } catch (e) {
-      if (e instanceof SourceError && e.kind === 'offline') this.offline = true
-      throw e
+      if (!(e instanceof SourceError && e.kind === 'offline')) throw e
+      this.offline = true
+      const note = await this.texts.read(path)
+      if (!note) throw e
+      return { blob: new Blob([note.text]), rev: note.rev }
     }
   }
 
@@ -145,6 +163,7 @@ class AppState {
     this.keepOffline = false
     saveKeepOffline(false)
     await clearKept()
+    await this.texts.setOn(false)
     await this.source?.signOut()
     await clearListings()
     localStorage.removeItem(RECENT_KEY)
@@ -155,6 +174,7 @@ class AppState {
   private async open(source: Source, cacheKey: string): Promise<void> {
     this.source = source
     this.cacheKey = cacheKey
+    this.texts.open(cacheKey)
     const cached = cacheKey ? await loadListing(cacheKey) : undefined
     if (cached) {
       this.index = new VaultIndex(source.root, [...cached.entries, ...vaultMarkers(cached.vaults)])
@@ -186,6 +206,7 @@ class AppState {
       this.cursor = listing.cursor
       if (changed) this.revision++
       this.status = 'ready'
+      this.updateTexts()
       if (this.cacheKey && changed) {
         await saveListing(this.cacheKey, {
           cursor: this.cursor,
@@ -214,6 +235,7 @@ class AppState {
       // Dropbox ended the session, perhaps because the user removed the app
       // there: do not leave notes behind.
       void clearKept()
+      void this.texts.clear()
       this.status = 'signed-out'
       return
     }

@@ -6,8 +6,8 @@ import { fold } from './vault/paths'
 /** Name of the highlight in markdown.css. */
 const HIGHLIGHT = 'found'
 
-/** What to look for, best first: the whole query, else its words. */
-function choices(query: string): string[][] {
+/** What to look for, folded, best first: the whole query, else its words. */
+export function needles(query: string): string[][] {
   const whole = fold(query.trim())
   const words = whole
     .split(/\s+/)
@@ -16,8 +16,8 @@ function choices(query: string): string[][] {
   return [whole ? [whole] : [], words]
 }
 
-/** Where any of `needles` (already folded) is in `text`, in order and without overlaps. */
-function hits(text: string, needles: string[]): [number, number][] {
+/** Where any of `words` (already folded) is in `text`, in order and without overlaps. */
+function hits(text: string, words: string[]): [number, number][] {
   let folded = ''
   // Position in `text` of each folded character: accents may take none, or more than one.
   const at: number[] = []
@@ -28,8 +28,8 @@ function hits(text: string, needles: string[]): [number, number][] {
   }
   at.push(text.length)
   const found: [number, number][] = []
-  for (const needle of needles)
-    for (let i = folded.indexOf(needle); i >= 0; i = folded.indexOf(needle, i + needle.length)) found.push([at[i], at[i + needle.length]])
+  for (const word of words)
+    for (let i = folded.indexOf(word); i >= 0; i = folded.indexOf(word, i + word.length)) found.push([at[i], at[i + word.length]])
   found.sort((a, b) => a[0] - b[0] || b[1] - a[1])
   let end = 0
   return found.filter(([from, to]) => {
@@ -41,7 +41,7 @@ function hits(text: string, needles: string[]): [number, number][] {
 
 /** Splits a name into the parts that match the query and those that do not. */
 export function pieces(text: string, query: string): { text: string; hit: boolean }[] {
-  const found = choices(query).map((needles) => hits(text, needles)).find((h) => h.length) ?? []
+  const found = needles(query).map((words) => hits(text, words)).find((h) => h.length) ?? []
   const out: { text: string; hit: boolean }[] = []
   let done = 0
   for (const [from, to] of found) {
@@ -59,9 +59,9 @@ export function findIn(root: HTMLElement, query: string): Range[] {
   const texts: Text[] = []
   const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) if (!walker.currentNode.parentElement?.closest('button')) texts.push(walker.currentNode as Text)
-  for (const needles of choices(query)) {
+  for (const words of needles(query)) {
     const ranges = texts.flatMap((node) =>
-      hits(node.data, needles).map(([from, to]) => {
+      hits(node.data, words).map(([from, to]) => {
         const range = doc.createRange()
         range.setStart(node, from)
         range.setEnd(node, to)

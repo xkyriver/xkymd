@@ -18,6 +18,12 @@ interface Metadata {
 }
 
 /**
+ * Dropbox refuses more than about 12 downloads at once, in a way that looks
+ * like a lost connection.
+ */
+const DOWNLOADS = 10
+
+/**
  * The Dropbox-API-Arg header must be ASCII: anything else goes as \uXXXX,
  * or paths with accents ("Reuniões.md") fail.
  */
@@ -40,6 +46,8 @@ export class DropboxSource implements Source {
   readonly kind = 'dropbox'
   readonly root: string
   private readonly session: Session
+  private downloading = 0
+  private readonly waiting: (() => void)[] = []
 
   constructor(session: Session, root: string) {
     this.session = session
@@ -149,11 +157,20 @@ export class DropboxSource implements Source {
 
   async read(path: string): Promise<Blob> {
     const p = this.inside(path)
-    const res = await this.call(CONTENT + 'files/download', (token) => ({
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Dropbox-API-Arg': headerArg({ path: p }) },
-    }))
-    return res.blob()
+    if (this.downloading >= DOWNLOADS) await new Promise<void>((go) => this.waiting.push(go))
+    else this.downloading++
+    try {
+      const res = await this.call(CONTENT + 'files/download', (token) => ({
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Dropbox-API-Arg': headerArg({ path: p }) },
+      }))
+      return await res.blob()
+    } finally {
+      // The next one takes this place.
+      const next = this.waiting.shift()
+      if (next) next()
+      else this.downloading--
+    }
   }
 
   async link(path: string): Promise<string> {

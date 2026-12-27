@@ -64,6 +64,23 @@ describe('DropboxSource', () => {
     expect(JSON.parse(fetch.mock.calls[0][1].body as string)).toMatchObject({ query: 'work/plan', options: { path: '/N' } })
   })
 
+  it('downloads at most ten files at once, also after one fails', async () => {
+    let now = 0
+    let most = 0
+    vi.stubGlobal('fetch', async () => {
+      most = Math.max(most, ++now)
+      await new Promise((r) => setTimeout(r, 1))
+      now--
+      if (most < 3) throw new TypeError('network')
+      return new Response('x')
+    })
+    const source = new DropboxSource(session, '/N')
+    const all = await Promise.allSettled(Array.from({ length: 35 }, (_, i) => source.read(`/N/${i}.md`)))
+    expect(all).toHaveLength(35)
+    expect(most).toBe(10)
+    await source.read('/N/last.md')
+  })
+
   it('refreshes a rejected token once, then asks to sign in again', async () => {
     const accessToken = vi.fn(async () => 'token')
     const source = new DropboxSource({ accessToken } as unknown as Session, '/N')

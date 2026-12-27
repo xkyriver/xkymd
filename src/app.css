@@ -471,6 +471,11 @@ main {
   color: var(--muted);
 }
 
+.results .excerpt {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
 .chips {
   list-style: none;
   padding: 0;

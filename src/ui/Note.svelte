@@ -31,6 +31,7 @@
   import { noteHref, render, searchHref, type Rendered } from '../lib/markdown/render'
   import { blocksOf, keepPlace } from '../lib/place'
   import { SourceError } from '../lib/source'
+  import { tagsOf } from '../lib/texts.svelte'
   import { dirname, imageBlob, lower, stripExtension } from '../lib/vault/paths'
   import ImageViewer from './ImageViewer.svelte'
   import { openFolders, setOpen } from './Tree.svelte'
@@ -356,10 +357,6 @@
     level(Number(select.value))
     // It is a menu, not a setting: ready for the next choice.
     select.value = ''
-  }
-
-  function tagsOf(value: string): string[] {
-    return [...new Set(value.split(/[,\s]+/).filter(Boolean).map((v) => '#' + v.replace(/^#/, '')))]
   }
 
   function toggleProperties(event: Event) {

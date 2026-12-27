@@ -153,7 +153,14 @@
                 <span>{t('Keep opened notes to read offline')}</span>
                 <input type="checkbox" checked={app.keepOffline} onchange={(e) => app.setKeepOffline(e.currentTarget.checked)} />
               </label>
-              {#if app.keepOffline}<p class="muted small">{t('Kept in this browser until you sign out or turn this off.')}</p>{/if}
+              <label class="setting">
+                <span>{t('Search inside notes in this browser')}</span>
+                <input type="checkbox" checked={app.texts.on} onchange={(e) => app.setSearchTexts(e.currentTarget.checked)} />
+              </label>
+              {#if app.texts.on}
+                <p class="muted small">{app.texts.busy ? t('Downloading the text of your notes: {done} of {total}', { done: app.texts.done, total: app.texts.total }) : t('{done} of {total} notes ready to search', { done: app.texts.done, total: app.texts.total })}</p>
+              {/if}
+              {#if app.keepOffline || app.texts.on}<p class="muted small">{t('Kept in this browser until you sign out or turn this off.')}</p>{/if}
             {/if}
             <div class="popover-actions">
               <button class="secondary" onclick={() => { accountOpen = false; app.changeRoot() }}>{t('Change folder')}</button>
@@ -184,7 +191,7 @@
         </div>
       {/if}
       {#if app.offline && !app.demo}
-        <p class="offline" role="status">{app.keepOffline ? t('Offline: showing the notes kept in this browser.') : t('Offline: notes cannot be opened until Dropbox answers.')}</p>
+        <p class="offline" role="status">{app.keepOffline || app.texts.on ? t('Offline: showing the notes kept in this browser.') : t('Offline: notes cannot be opened until Dropbox answers.')}</p>
       {/if}
       {#if router.route.view === 'note'}
         <Note path={router.route.path} heading={router.route.heading} query={router.route.query} {showFolder} />

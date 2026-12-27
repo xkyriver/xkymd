@@ -87,8 +87,19 @@ export const PT: Record<string, string> = {
   'First 50 notes named like “{q}”.': 'As primeiras 50 notas com um nome como “{q}”.',
   'Searching inside notes…': 'A procurar dentro das notas…',
   'Inside notes': 'Dentro das notas',
-  'No other notes mention it. Dropbox Basic only searches file names, so this can miss notes.':
-    'Nenhuma outra nota o menciona. O Dropbox Basic só procura nos nomes dos ficheiros, por isso podem faltar notas.',
+  'No other notes mention it.': 'Nenhuma outra nota o menciona.',
+  '{n} note.': '{n} nota.',
+  '{n} notes.': '{n} notas.',
+  'Show all {n}': 'Mostrar todas ({n})',
+  'Show more': 'Mostrar mais',
+  'Dropbox found no other notes. With Dropbox Basic it only searches file names.':
+    'O Dropbox não encontrou outras notas. Com o Dropbox Basic, só procura nos nomes dos ficheiros.',
+  'XkyMD can download the text of your notes and search it in this browser instead. It is kept here until you sign out or turn this off in the account menu.':
+    'O XkyMD pode descarregar o texto das tuas notas e procurar neste browser. Fica guardado aqui até saíres ou desligares esta opção no menu da conta.',
+  'Search in this browser': 'Procurar neste browser',
+  'Search inside notes in this browser': 'Procurar dentro das notas neste browser',
+  'Downloading the text of your notes: {done} of {total}': 'A descarregar o texto das tuas notas: {done} de {total}',
+  '{done} of {total} notes ready to search': '{done} de {total} notas prontas para pesquisar',
   'Dropbox search did not answer. Try again in a moment.': 'A pesquisa do Dropbox não respondeu. Tenta de novo daqui a pouco.',
 
   // Note

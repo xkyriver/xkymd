@@ -2,15 +2,18 @@ import type { Entry } from './vault/index'
 
 // The vault listing, kept between visits so the tree shows at once and
 // only changes are fetched from Dropbox. The same database holds the notes kept
-// for offline reading, when the user asks for it (offline.ts).
+// for offline reading (offline.ts) and the text of every note for searching
+// (texts.svelte.ts), when the user asks for them.
 
 const DB = 'xkymd'
 const STORE = 'listing'
 export const FILES = 'files'
+export const TEXTS = 'texts'
 // 2: listings saved before could miss notes (a folder reported again lost its
 // contents), so they are dropped and fetched whole once.
 // 3: adds the files kept for offline reading.
-const VERSION = 3
+// 4: adds the texts kept for searching.
+const VERSION = 4
 
 export interface CachedListing {
   cursor: string
@@ -27,6 +30,7 @@ function open(): Promise<IDBDatabase> {
       if (oldVersion === 1) db.deleteObjectStore(STORE)
       if (oldVersion < 2) db.createObjectStore(STORE)
       if (oldVersion < 3) db.createObjectStore(FILES)
+      if (oldVersion < 4) db.createObjectStore(TEXTS)
     }
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)

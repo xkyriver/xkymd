@@ -2,6 +2,12 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.6.0 (2026-12-27)
+
+- Search inside notes can run in this browser, with excerpts, exact tags and no connection. It is an option in the account menu, needed with Dropbox Basic, which only searches file names
+- Notes with many images no longer ask Dropbox for more files at once than it accepts
+- Results by name show the first 8, so that those inside notes are not far below
+
 ## 0.5.0 (2026-12-27)
 
 - Search looks inside notes too, without a second step, and opens them where the text is, highlighted

@@ -85,6 +85,16 @@ recently opened are dropped above 500 files or 200 MB; files over 20 MB are
 not kept. Everything is deleted when they turn it off, change folder or sign
 out, and when Dropbox ends the session.
 
+## Searching inside notes
+
+Dropbox does the search by default, but with Dropbox Basic it only looks at
+file names, and it knows nothing about tags. With **Search inside notes in
+this browser** on (account menu, `src/lib/texts.svelte.ts`), the app downloads
+the text of every note under the root, one request per note and eight at a time,
+keeps it in IndexedDB and searches it there. Each sync downloads only the notes
+that changed. It also works offline. The texts are deleted when the user turns
+it off, changes folder or signs out, and when Dropbox ends the session.
+
 ## Versions and updates
 
 The version is the one in `package.json`; the account menu shows it, linked to
