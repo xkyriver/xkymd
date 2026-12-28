@@ -9,11 +9,14 @@ const page = (version: string, js: string, css = 'a') =>
 
 describe('updates', () => {
   let published: () => Promise<Response>
+  let file: () => Response
   const publish = (html: string, status = 200) => (published = async () => new Response(html, { status }))
+  const script = () => new Response('', { headers: { 'Content-Type': 'text/javascript' } })
 
   beforeEach(async () => {
     vi.useFakeTimers()
-    vi.stubGlobal('fetch', () => published())
+    file = script
+    vi.stubGlobal('fetch', async (path: string) => (path === '/app/' ? published() : file()))
     document.head.innerHTML = buildHead(page('1.0.0', 'one'))
     publish(page('1.0.0', 'one'))
     updates.watch()
@@ -44,6 +47,19 @@ describe('updates', () => {
   it('checks every hour', async () => {
     publish(page('1.1.0', 'two'))
     await vi.advanceTimersByTimeAsync(60 * 60_000)
+    expect(updates.available?.version).toBe('1.1.0')
+  })
+
+  it('waits until the new files are there', async () => {
+    publish(page('1.1.0', 'two'))
+    file = () => new Response('', { status: 404 })
+    await updates.check()
+    expect(updates.available).toBeNull()
+    file = () => new Response('', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(updates.available).toBeNull()
+    file = script
+    await vi.advanceTimersByTimeAsync(60_000)
     expect(updates.available?.version).toBe('1.1.0')
   })
 

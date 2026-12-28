@@ -107,7 +107,12 @@ The version is the one in `package.json`; the account menu shows it, linked to
 An open app compares its files with those of the published `/app/` page when
 it starts, when the user comes back to it and every hour
 (`src/lib/update.svelte.ts`). If they differ, it shows a notice with an
-**Update** button, which reloads the page; it never reloads on its own.
+**Update** button, which reloads the page; it never reloads on its own. The
+notice waits until the new files answer.
+
+A deploy takes about a minute to reach every Cloudflare server. Until then the
+app may fail to open, and reloading solves it: missing files answer 404 and
+`public/_headers` makes the browser check the built files on every visit.
 
 ## Language
 

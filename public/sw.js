@@ -58,7 +58,7 @@ async function keepPage(res) {
     [...wanted, ...EXTRAS].map(async (path) => {
       if (wanted.includes(path) && (await cache.match(path))) return
       const file = await fetch(path)
-      // A missing file answers with the landing page: never keep that as a script.
+      // Never keep a page as a script, whatever the server or a Wi-Fi portal answers.
       if (!file.ok || file.headers.get('Content-Type')?.includes('text/html')) throw new Error(`${path} is missing`)
       await cache.put(path, file)
     }),

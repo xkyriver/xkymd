@@ -2,6 +2,12 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.6.1 (2026-12-28)
+
+- Opening the app right after a new version was published could leave the page blank, even after reloading. Reloading now works
+- The Update button only shows once the new version is ready to load
+- Addresses that do not exist show a "Page not found" page
+
 ## 0.6.0 (2026-12-27)
 
 - Search inside notes can run in this browser, with excerpts, exact tags and no connection. It is an option in the account menu, needed with Dropbox Basic, which only searches file names

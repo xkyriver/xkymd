@@ -4,6 +4,8 @@
 
 const PAGE = '/app/'
 const EVERY = 60 * 60_000
+/** A deploy takes about a minute to reach every Cloudflare server. */
+const SOON = 60_000
 
 export interface Build {
   version: string
@@ -22,10 +24,17 @@ export function buildOf(html: string): Build | null {
   return version && files.length ? { version, files } : null
 }
 
+/** Whether the files of a page are there: right after a deploy, some may not be. */
+async function isReady({ files }: Build): Promise<boolean> {
+  const answers = await Promise.all(files.map((path) => fetch(path, { method: 'HEAD', cache: 'no-store' })))
+  return answers.every((res) => res.ok && !res.headers.get('Content-Type')?.includes('text/html'))
+}
+
 class Updates {
   /** The published build, when it is not the one running. */
   available = $state<Build | null>(null)
   private running: Build | null = null
+  private retry = 0
 
   /** Checks now, every hour, and when the user comes back to the app. */
   watch(): void {
@@ -43,7 +52,15 @@ class Updates {
     try {
       const res = await fetch(PAGE, { cache: 'no-store' })
       const published = res.ok ? buildOf(await res.text()) : null
-      if (published) this.available = String(published.files) === String(this.running.files) ? null : published
+      if (!published) return
+      const same = String(published.files) === String(this.running.files)
+      if (same || (await isReady(published))) {
+        this.available = same ? null : published
+        return
+      }
+      // Reloading now could leave the page blank: offer it once it works.
+      clearTimeout(this.retry)
+      this.retry = window.setTimeout(() => void this.check(), SOON)
     } catch {
       // Offline: ask again later.
     }

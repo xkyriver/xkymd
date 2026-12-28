@@ -20,6 +20,14 @@ export default defineConfig({
   // itself (/app/).
   build: {
     rollupOptions: {
+      output: {
+        // "r2": up to 0.6.0 browsers kept these files for a year, wrong answers
+        // included. New names leave them all behind. Not a new folder: sw.js and
+        // update.svelte.ts look for /assets/.
+        entryFileNames: 'assets/[name]-r2-[hash].js',
+        chunkFileNames: 'assets/[name]-r2-[hash].js',
+        assetFileNames: 'assets/[name]-r2-[hash][extname]',
+      },
       input: {
         landing: 'index.html',
         'landing-pt': 'pt/index.html',
