@@ -34,6 +34,7 @@
   import { tagsOf } from '../lib/texts.svelte'
   import { dirname, imageBlob, lower, stripExtension } from '../lib/vault/paths'
   import ImageViewer from './ImageViewer.svelte'
+  import Loading from './Loading.svelte'
   import { openFolders, setOpen } from './Tree.svelte'
 
   let { path, heading, query, showFolder }: { path: string; heading: string; query: string; showFolder: (path: string) => void } = $props()
@@ -450,7 +451,7 @@
     {/if}
 
     {#if text === null && !problem}
-      <p class="muted loading">{t('Opening {title}…', { title })}</p>
+      <div class="loading"><Loading label={t('Opening {title}…', { title })} /></div>
     {/if}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="markdown" bind:this={body} {onclick} {onkeydown}></div>

@@ -4,6 +4,7 @@
   import { noteProblem } from '../lib/report'
   import type { Entry } from '../lib/vault/index'
   import { dirname } from '../lib/vault/paths'
+  import Loading from './Loading.svelte'
 
   // Start where the current choice is, so changing it is one click away.
   let mode = $state<'all' | 'folder'>(app.hasRoot && app.root === '' ? 'all' : 'folder')
@@ -78,7 +79,7 @@
         {#if problem}
           <p class="notice error">{problem}</p>
         {:else if folders === null}
-          <p class="muted small picker-empty">{t('Loading folders…')}</p>
+          <div class="small picker-empty"><Loading label={t('Loading folders…')} /></div>
         {:else if folders.length === 0}
           <p class="muted small picker-empty">{t('No folders inside.')}</p>
         {:else}

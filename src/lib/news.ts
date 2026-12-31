@@ -14,6 +14,16 @@ export interface News {
 
 export const NEWS: News[] = [
   {
+    version: '0.9.0',
+    date: '31/12/2026',
+    items: [
+      {
+        en: 'When something takes a while to load, XkyMD keeps you company with phrases that change.',
+        'pt-PT': 'Quando algo demora a carregar, o XkyMD faz-te companhia com frases que vão mudando.',
+      },
+    ],
+  },
+  {
     version: '0.8.0',
     date: '31/12/2026',
     items: [

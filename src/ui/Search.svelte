@@ -16,6 +16,7 @@
   import { noteHref } from '../lib/markdown/render'
   import type { Entry } from '../lib/vault/index'
   import { folderLabel, stripExtension } from '../lib/vault/paths'
+  import Loading from './Loading.svelte'
 
   let { query }: { query: string } = $props()
 
@@ -144,7 +145,7 @@
       {:else if app.offline && !app.texts.on}
         <p class="muted">{t('Searching inside notes needs Dropbox, which is not answering.')}</p>
       {:else if inside === null}
-        <p class="muted" role="status">{t('Searching inside notes…')}</p>
+        <Loading label={t('Searching inside notes…')} />
       {:else if inside.length}
         {#if app.texts.on}
           <p class="muted">{plural(inside.length, '{n} note.', '{n} notes.')}</p>

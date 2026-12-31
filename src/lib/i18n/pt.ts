@@ -30,6 +30,23 @@ export const PT: Record<string, string> = {
   // Sign-in and start
   'Reading your notes from Dropbox…': 'A ler as tuas notas do Dropbox…',
   'Starting…': 'A iniciar…',
+
+  // Long waits. Written for each language, not translated word for word.
+  'Sharpening the pencil…': 'A afiar o lápis…',
+  'Looking for the other notebook…': 'À procura do outro caderno…',
+  'Reading between the lines…': 'A ler nas entrelinhas…',
+  'Untangling the links…': 'A desembaraçar os links…',
+  'Lining up the asterisks…': 'A pôr os asteriscos em fila…',
+  'Counting the hash signs…': 'A contar os cardinais…',
+  'Chasing a runaway footnote…': 'Atrás de uma nota de rodapé em fuga…',
+  'Deciphering the handwriting…': 'A decifrar letra de médico…',
+  'Wiping off the coffee ring…': 'A limpar a marca do café…',
+  'Shaking out the eraser crumbs…': 'A sacudir as migalhas da borracha…',
+  'Folding a paper plane…': 'A fazer um avião de papel…',
+  'Hunting for the pen cap…': 'À caça da tampa da caneta…',
+  'Asking the cat to get off the notebook…': 'A pedir ao gato que saia de cima do caderno…',
+  'Wondering where you left that sticky note…': 'A pensar onde deixaste aquele papelinho…',
+
   'Read your Markdown notes from Dropbox, with Obsidian links, images and callouts.':
     'Lê as tuas notas Markdown do Dropbox, com os links, as imagens e os callouts do Obsidian.',
   'Sign in with Dropbox': 'Entrar com o Dropbox',

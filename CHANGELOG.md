@@ -2,6 +2,11 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.9.0 (2026-12-31)
+
+- While notes, folders or a search take a while to load, the app shows phrases that change, so it does not look frozen. They stop as soon as there is an error or no connection
+- With less motion asked for by the device, the loading sign turns slowly instead of standing still
+
 ## 0.8.0 (2026-12-31)
 
 - **What's new**, in the account menu, lists the versions in English and Portuguese. After an update the app says once that there is something new

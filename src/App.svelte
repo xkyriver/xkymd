@@ -11,6 +11,7 @@
   import { dirname, lower } from './lib/vault/paths'
   import Footer from './ui/Footer.svelte'
   import Home from './ui/Home.svelte'
+  import Loading from './ui/Loading.svelte'
   import Note from './ui/Note.svelte'
   import Report from './ui/Report.svelte'
   import RootChoice from './ui/RootChoice.svelte'
@@ -250,8 +251,7 @@
         <img src="/favicon.svg" alt="" width="56" height="56" />
         <h1>XkyMD</h1>
         {#if app.status === 'starting' || app.status === 'loading'}
-          <p class="muted">{app.status === 'loading' ? t('Reading your notes from Dropbox…') : t('Starting…')}</p>
-          <div class="spinner" aria-hidden="true"></div>
+          <Loading label={app.status === 'loading' ? t('Reading your notes from Dropbox…') : t('Starting…')} />
         {:else if app.status === 'signed-out'}
           <p>{t('Read your Markdown notes from Dropbox, with Obsidian links, images and callouts.')}</p>
           <button class="primary" onclick={() => app.signIn()}>{t('Sign in with Dropbox')}</button>
