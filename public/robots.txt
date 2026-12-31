@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /app/
+
+Sitemap: https://xkymd.xkyriver.com/sitemap.xml

@@ -78,7 +78,7 @@ export class DropboxSource implements Source {
       const text = await res.text()
       if (res.status === 409 && /not_found/.test(text)) throw new SourceError('not-found', t('That file is no longer in Dropbox.'))
       if (res.status === 409 && /reset/.test(text)) throw new SourceError('reset', 'Listing cursor expired.')
-      throw new SourceError('other', t('Dropbox answered {status}: {text}', { status: res.status, text: text.slice(0, 200) }))
+      throw new SourceError('other', t('Dropbox answered {status}: {text}', { status: res.status, text: text.slice(0, 200) }), res.status)
     }
   }
 

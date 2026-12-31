@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from '../lib/app.svelte'
   import { t } from '../lib/i18n/index.svelte'
+  import { noteProblem } from '../lib/report'
   import type { Entry } from '../lib/vault/index'
   import { dirname } from '../lib/vault/paths'
 
@@ -25,6 +26,7 @@
       })
       .catch((e) => {
         console.error(e)
+        noteProblem(e)
         if (path === browsing) problem = t('Could not list this folder. Check your connection and try again.')
       })
   })

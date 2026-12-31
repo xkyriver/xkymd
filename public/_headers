@@ -13,6 +13,9 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000
 
+/version.json
+  Cache-Control: no-store
+
 # Built files are not "immutable", though their names carry a hash. For about
 # a minute after a deploy some Cloudflare servers have the new files and
 # others do not; a wrong answer kept for a year left the app blank, and

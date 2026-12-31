@@ -9,5 +9,9 @@ for lang in en pt; do
   [ "$lang" = pt ] && out=../../public/og-pt.png
   "$CHROME" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
     --window-size=1200,630 --screenshot="$out" "file://$PWD/og-$lang.html" 2>/dev/null
+  # The same pixels in a smaller file.
+  if command -v magick >/dev/null; then
+    magick "$out" -strip -define png:compression-level=9 -define png:compression-filter=5 -define png:compression-strategy=1 "$out"
+  fi
   echo "$out"
 done

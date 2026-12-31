@@ -102,17 +102,28 @@ The version is the one in `package.json`; the account menu shows it, linked to
 
 1. describe it in `CHANGELOG.md` and set the version with
    `npm version <x.y.z> --no-git-tag-version` (a test checks that they match);
-2. commit, tag the commit `v<x.y.z>`, push both, and `npm run deploy`.
+2. commit and push to `main`;
+3. `npm run deploy`. It refuses a version that is not higher than the one on
+   the site, or work that is not on GitHub, and after publishing it tags the
+   commit `v<x.y.z>` (signed);
+4. `git push origin v<x.y.z>`.
 
-An open app compares its files with those of the published `/app/` page when
-it starts, when the user comes back to it and every hour
-(`src/lib/update.svelte.ts`). If they differ, it shows a notice with an
-**Update** button, which reloads the page; it never reloads on its own. The
-notice waits until the new files answer.
+The build writes `/version.json` with the version and the commit. An open app
+reads it when it starts, when the user comes back to it and every hour
+(`src/lib/update.svelte.ts`). If the site has a newer one, and its files
+already answer, it shows a notice with **Update**, which reloads the page, and
+**Not now**. It never reloads on its own.
 
 A deploy takes about a minute to reach every Cloudflare server. Until then the
 app may fail to open, and reloading solves it: missing files answer 404 and
 `public/_headers` makes the browser check the built files on every visit.
+
+## Problem reports
+
+**Report a problem** (`src/ui/Report.svelte`, `src/lib/report.ts`) prepares an
+email to `support@xkymd.xkyriver.com` that the user sends. The technical
+details have the kind and time of recent errors, never their text, which could
+name a note or a folder.
 
 ## Language
 
@@ -124,7 +135,7 @@ card, kept as `xkymd.lang`. Text is written in English in the code, inside
 has no translation, a translation is left over, or the `{placeholders}`
 differ.
 
-## Landing page and share card
+## Landing page, privacy, terms and share card
 
 The landing page is in English at `/` (`index.html`) and in Portuguese at
 `/pt/` (`pt/index.html`), with `src/landing/landing.css`. Someone signed in
@@ -140,11 +151,16 @@ the `og:` and `twitter:` tags) are drawn in `scripts/og/og-en.html` and
 `og-pt.html` and rendered with `scripts/og/render.sh` (headless Chrome or
 Chromium). Render them again after changing the title or colours.
 
+The privacy policy and the terms are in `privacy/`, `terms/` and the same
+folders under `pt/`. Update them, with their date, in the same version that
+changes what the app keeps or sends.
+
 ## Settings
 
 | Variable | Meaning |
 | --- | --- |
 | `VITE_DROPBOX_APP_KEY` | Dropbox app key (required for real sign-in) |
+| `XKYMD_CONTROLLER` | Full name of who answers for the data, shown on the privacy pages (required to publish) |
 
 ## How it works
 
@@ -174,7 +190,7 @@ pull request (`.github/workflows/ci.yml`). It has no secrets and does not deploy
 | `npm test` | Unit tests (Vitest, jsdom) |
 | `npm run check` | Type check (svelte-check, tsc) |
 | `npm run build` | Static build in `dist/` |
-| `npm run deploy` | Check, test, build and deploy to Cloudflare (`wrangler.jsonc`) |
+| `npm run deploy` | Check, test, build, deploy to Cloudflare (`wrangler.jsonc`) and tag the version |
 
 ## Host your own copy
 
@@ -188,7 +204,9 @@ The site is static, so any static host works; `npm run build` writes it to
    other hosts, set the same `Content-Security-Policy` and other headers).
    The CSP matters: the page holds a Dropbox token. The app uses hash
    routes, so no server rewrites are needed.
-3. On Cloudflare Workers, change `name` and the domain under `routes` in
+3. Replace the addresses `support@` and `privacy@xkymd.xkyriver.com`, and
+   check that the privacy and terms pages are true for your copy.
+4. On Cloudflare Workers, change `name` and the domain under `routes` in
    `wrangler.jsonc`, then run `npm run deploy`.
 
 ## License

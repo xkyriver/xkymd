@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://xkymd.xkyriver.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xkymd.xkyriver.com/" />
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://xkymd.xkyriver.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xkymd.xkyriver.com/" />
+  </url>
+  <url>
+    <loc>https://xkymd.xkyriver.com/pt/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xkymd.xkyriver.com/" />
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://xkymd.xkyriver.com/pt/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xkymd.xkyriver.com/" />
+  </url>
+  <url>
+    <loc>https://xkymd.xkyriver.com/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xkymd.xkyriver.com/privacy/" />
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://xkymd.xkyriver.com/pt/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xkymd.xkyriver.com/privacy/" />
+  </url>
+  <url>
+    <loc>https://xkymd.xkyriver.com/pt/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xkymd.xkyriver.com/privacy/" />
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://xkymd.xkyriver.com/pt/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xkymd.xkyriver.com/privacy/" />
+  </url>
+  <url>
+    <loc>https://xkymd.xkyriver.com/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xkymd.xkyriver.com/terms/" />
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://xkymd.xkyriver.com/pt/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xkymd.xkyriver.com/terms/" />
+  </url>
+  <url>
+    <loc>https://xkymd.xkyriver.com/pt/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://xkymd.xkyriver.com/terms/" />
+    <xhtml:link rel="alternate" hreflang="pt-PT" href="https://xkymd.xkyriver.com/pt/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xkymd.xkyriver.com/terms/" />
+  </url>
+</urlset>

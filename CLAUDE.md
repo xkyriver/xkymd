@@ -4,6 +4,10 @@ Browser-only, read-only viewer for Markdown and Obsidian notes in Dropbox.
 Setup and architecture: `README.md`. Personal notes for this checkout, if
 any, are in `CLAUDE.local.md` (not in git).
 
+XkyMD follows the conventions of all XKYRIVER apps: `docs/CONVENTIONS.md` in
+the `xkyriver.com` project, next to this one. What differs here, and why, is in
+`docs/DECISIONS.md`.
+
 ## Principles
 
 - Read-only. The Dropbox scopes are `account_info.read`,
@@ -40,6 +44,10 @@ is English or European Portuguese ("tu"): write UI text in English inside
 - Code, comments, commit messages, docs: English. UI text and the landing
   page: English and pt-PT ("tu").
 - Keep dependencies few and small.
+- Landing, privacy and terms pages exist in both languages; change both, and
+  the privacy pages whenever the app changes what it keeps or sends.
+- Errors go through `noteProblem()` (`src/lib/report.ts`); a problem report
+  never has names, content or the text of errors.
 - Each release raises the version in `package.json` and has an entry in
   `CHANGELOG.md` (README, "Versions and updates").
 - The owner deploys (`npm run deploy`); ask before any push or deploy.

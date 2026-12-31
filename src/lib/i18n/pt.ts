@@ -17,7 +17,7 @@ export const PT: Record<string, string> = {
   Always: 'Sempre',
   Never: 'Nunca',
   Theme: 'Tema',
-  'Same as the device': 'Igual ao dispositivo',
+  'Same as the device': 'Igual ao aparelho',
   Light: 'Claro',
   Dark: 'Escuro',
   Language: 'Idioma',
@@ -144,9 +144,31 @@ export const PT: Record<string, string> = {
 
   // Version
   'Version {version}': 'Versão {version}',
-  'XkyMD {version} is available.': 'O XkyMD {version} já está disponível.',
-  'A new version of XkyMD is available.': 'Há uma nova versão do XkyMD.',
+  'A new version is available.': 'Há uma versão nova.',
   Update: 'Atualizar',
+  'Not now': 'Agora não',
+
+  // Footer and problem report
+  'Report a problem': 'Reportar um problema',
+  Privacy: 'Privacidade',
+  Terms: 'Termos',
+  problem: 'problema',
+  'The report goes by email, from your own address, so we can answer you.': 'O relatório segue por email, a partir do teu endereço, para te podermos responder.',
+  'What happened, and what were you doing?': 'O que aconteceu, e o que estavas a fazer?',
+  'Include technical details': 'Incluir detalhes técnicos',
+  'They help find the cause. They never have the content or names of your notes, your account or your sign-in.':
+    'Ajudam a encontrar a causa. Nunca levam o conteúdo nem os nomes das tuas notas, a tua conta ou a tua sessão.',
+  'See exactly what is sent': 'Ver exatamente o que vai',
+  'If neither opens, send the report to {address} yourself.': 'Se nenhum abrir, envia tu o relatório para {address}.',
+  'Copy report': 'Copiar relatório',
+  'Report copied.': 'Relatório copiado.',
+  'The report could not be copied. Select the text and copy it yourself.': 'Não foi possível copiar o relatório. Seleciona o texto e copia-o.',
+  'The report is long, so it was copied. Paste it into the email, then send it.': 'O relatório é longo, por isso foi copiado. Cola-o no email e envia-o.',
+  'Now send the email that opened. Until you do, we receive nothing.': 'Agora envia o email que se abriu. Até o enviares, não recebemos nada.',
+  '(Paste the report here.)': '(Cola aqui o relatório.)',
+  Close: 'Fechar',
+  'Other email app': 'Outra app de email',
+  'Open in Gmail': 'Abrir no Gmail',
 
   // Errors
   'Sign in to Dropbox again.': 'Entra de novo no Dropbox.',

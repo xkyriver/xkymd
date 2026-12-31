@@ -78,7 +78,7 @@
     return shown.slice(0, -1).map((name, i) => ({ name, path: `${app.root}/${shown.slice(0, i + 1).join('/')}` }))
   })
   const title = $derived(stripExtension((entry?.path ?? path).split('/').pop() ?? ''))
-  const modified = $derived(entry?.modified ? new Date(entry.modified).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' }) : '')
+  const modified = $derived(entry?.modified ? new Date(entry.modified).toLocaleString(locale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '')
   const dropboxUrl = $derived(
     app.demo ? '' : `https://www.dropbox.com/home${encodeURI(dirname(entry?.path ?? path))}?preview=${encodeURIComponent(title)}.md`,
   )
@@ -337,7 +337,7 @@
     const el = heading ? body?.ownerDocument.getElementById(heading) : null
     if (el) {
       openTo(el)
-      el.scrollIntoView({ behavior: 'smooth' })
+      el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
     }
   }
 

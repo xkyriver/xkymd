@@ -8,8 +8,10 @@
   import type { FoldMode, Theme } from './lib/settings'
   import { updates } from './lib/update.svelte'
   import { dirname, lower } from './lib/vault/paths'
+  import Footer from './ui/Footer.svelte'
   import Home from './ui/Home.svelte'
   import Note from './ui/Note.svelte'
+  import Report from './ui/Report.svelte'
   import RootChoice from './ui/RootChoice.svelte'
   import Search from './ui/Search.svelte'
   import Tree, { foldFolders, openFolders, setOpen } from './ui/Tree.svelte'
@@ -23,6 +25,7 @@
   let query = $state(router.route.view === 'search' ? router.route.query : '')
   let menuOpen = $state(false)
   let accountOpen = $state(false)
+  let reporting = $state(false)
   let account = $state<HTMLElement>()
   let main = $state<HTMLElement>()
   let sidebar = $state<HTMLElement>()
@@ -70,6 +73,8 @@
     row?.focus({ preventScroll: true })
   }
 
+  const report = () => (reporting = true)
+
   function onSearch(event: Event) {
     event.preventDefault()
     if (query.trim()) go(searchHref(query.trim()), router.route.view === 'search')
@@ -101,7 +106,10 @@
 <svelte:window onkeydown={onKey} onpointerdowncapture={onPointerDown} />
 
 {#if app.status === 'choose-root'}
-  <RootChoice />
+  <div class="screen">
+    <RootChoice />
+    <Footer {report} />
+  </div>
 {:else if app.status === 'ready'}
   <div class={['shell', { 'menu-open': menuOpen }]}>
     <header class="topbar">
@@ -134,20 +142,6 @@
                 <option value="never">{t('Never')}</option>
               </select>
             </label>
-            <label class="setting">
-              <span>{t('Theme')}</span>
-              <select value={app.theme} onchange={(e) => app.setTheme(e.currentTarget.value as Theme)}>
-                <option value="auto">{t('Same as the device')}</option>
-                <option value="light">{t('Light')}</option>
-                <option value="dark">{t('Dark')}</option>
-              </select>
-            </label>
-            <label class="setting">
-              <span>{t('Language')}</span>
-              <select value={i18n.lang} onchange={(e) => setLang(e.currentTarget.value as Lang)}>
-                {#each LANGS as l (l.value)}<option value={l.value}>{l.label}</option>{/each}
-              </select>
-            </label>
             {#if !app.demo}
               <label class="setting">
                 <span>{t('Keep opened notes to read offline')}</span>
@@ -162,14 +156,29 @@
               {/if}
               {#if app.keepOffline || app.texts.on}<p class="muted small">{t('Kept in this browser until you sign out or turn this off.')}</p>{/if}
             {/if}
+            <label class="setting">
+              <span>{t('Theme')}</span>
+              <select value={app.theme} onchange={(e) => app.setTheme(e.currentTarget.value as Theme)}>
+                <option value="auto">{t('Same as the device')}</option>
+                <option value="light">{t('Light')}</option>
+                <option value="dark">{t('Dark')}</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span>{t('Language')}</span>
+              <select value={i18n.lang} onchange={(e) => setLang(e.currentTarget.value as Lang)}>
+                {#each LANGS as l (l.value)}<option value={l.value}>{l.label}</option>{/each}
+              </select>
+            </label>
             <div class="popover-actions">
               <button class="secondary" onclick={() => { accountOpen = false; app.changeRoot() }}>{t('Change folder')}</button>
               <button class="secondary" onclick={() => { accountOpen = false; app.sync() }} disabled={app.syncing}>
                 {app.syncing ? t('Checking…') : t('Check for changes')}
               </button>
               <button class="secondary" onclick={() => app.signOut()}>{app.demo ? t('Leave demo') : t('Sign out')}</button>
+              <button class="secondary" onclick={() => { accountOpen = false; reporting = true }}>{t('Report a problem')}</button>
             </div>
-            <p class="small muted popover-foot"><a href="/">{t('About XkyMD')}</a> · <a href="https://github.com/xkyriver/xkymd" target="_blank" rel="noopener noreferrer">{t('Source code')}</a> · <a href="https://github.com/xkyriver/xkymd/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">{t('Version {version}', { version: VERSION })}</a></p>
+            <p class="small muted popover-foot"><a href="/">{t('About XkyMD')}</a> · <a href="https://github.com/xkyriver/xkymd/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">{t('Version {version}', { version: VERSION })}</a></p>
           </div>
         {/if}
       </div>
@@ -184,50 +193,63 @@
     <button class="scrim" aria-label={t('Close folders')} tabindex="-1" onclick={() => (menuOpen = false)}></button>
 
     <main bind:this={main}>
-      {#if updates.available}
-        <div class="update" role="status">
-          <span>{updates.available.version === VERSION ? t('A new version of XkyMD is available.') : t('XkyMD {version} is available.', { version: updates.available.version })}</span>
-          <button class="primary" onclick={() => location.reload()}>{t('Update')}</button>
-        </div>
-      {/if}
-      {#if app.offline && !app.demo}
-        <p class="offline" role="status">{app.keepOffline || app.texts.on ? t('Offline: showing the notes kept in this browser.') : t('Offline: notes cannot be opened until Dropbox answers.')}</p>
-      {/if}
-      {#if router.route.view === 'note'}
-        <Note path={router.route.path} heading={router.route.heading} query={router.route.query} {showFolder} />
-      {:else if router.route.view === 'search'}
-        <Search query={router.route.query} />
-      {:else}
-        <Home {showFolder} />
-      {/if}
+      <div class="view">
+        {#if updates.available}
+          <div class="update" role="status">
+            <span>{t('A new version is available.')}</span>
+            <span class="update-actions">
+              <button class="secondary" onclick={() => updates.dismiss()}>{t('Not now')}</button>
+              <button class="primary" onclick={() => location.reload()}>{t('Update')}</button>
+            </span>
+          </div>
+        {/if}
+        {#if app.offline && !app.demo}
+          <p class="offline" role="status">{app.keepOffline || app.texts.on ? t('Offline: showing the notes kept in this browser.') : t('Offline: notes cannot be opened until Dropbox answers.')}</p>
+        {/if}
+        {#if router.route.view === 'note'}
+          <Note path={router.route.path} heading={router.route.heading} query={router.route.query} {showFolder} />
+        {:else if router.route.view === 'search'}
+          <Search query={router.route.query} />
+        {:else}
+          <Home {showFolder} />
+        {/if}
+      </div>
+      <Footer {report} />
     </main>
   </div>
 {:else}
-  <div class="welcome">
-    <div class="card">
-      <img src="/favicon.svg" alt="" width="56" height="56" />
-      <h1>XkyMD</h1>
-      {#if app.status === 'starting' || app.status === 'loading'}
-        <p class="muted">{app.status === 'loading' ? t('Reading your notes from Dropbox…') : t('Starting…')}</p>
-        <div class="spinner" aria-hidden="true"></div>
-      {:else if app.status === 'signed-out'}
-        <p>{t('Read your Markdown notes from Dropbox, with Obsidian links, images and callouts.')}</p>
-        <button class="primary" onclick={() => app.signIn()}>{t('Sign in with Dropbox')}</button>
-        <p class="muted small">{t('Read-only: XkyMD cannot change or delete anything. After signing in you choose whether it opens one folder or your whole Dropbox.')}</p>
-        <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a><a href="https://github.com/xkyriver/xkymd" target="_blank" rel="noopener noreferrer">{t('Source code')}</a></p>
-      {:else if app.status === 'no-app-key'}
-        <p>{t('This copy of XkyMD has no Dropbox app key yet.')}</p>
-        <p class="muted small">{t('Set the Dropbox app key in .env.local (see the README).')}</p>
-        <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a><a href="https://github.com/xkyriver/xkymd" target="_blank" rel="noopener noreferrer">{t('Source code')}</a></p>
-      {:else if app.status === 'error'}
-        <p class="notice error">{app.error}</p>
-        <button class="primary" onclick={() => location.reload()}>{t('Try again')}</button>
-      {/if}
-      <nav class="lang-switch small" aria-label={t('Language')}>
-        {#each LANGS as l (l.value)}
-          <button class="link" aria-pressed={i18n.lang === l.value} onclick={() => setLang(l.value)}>{l.label}</button>
-        {/each}
-      </nav>
+  <div class="screen">
+    <div class="welcome">
+      <div class="card">
+        <img src="/favicon.svg" alt="" width="56" height="56" />
+        <h1>XkyMD</h1>
+        {#if app.status === 'starting' || app.status === 'loading'}
+          <p class="muted">{app.status === 'loading' ? t('Reading your notes from Dropbox…') : t('Starting…')}</p>
+          <div class="spinner" aria-hidden="true"></div>
+        {:else if app.status === 'signed-out'}
+          <p>{t('Read your Markdown notes from Dropbox, with Obsidian links, images and callouts.')}</p>
+          <button class="primary" onclick={() => app.signIn()}>{t('Sign in with Dropbox')}</button>
+          <p class="muted small">{t('Read-only: XkyMD cannot change or delete anything. After signing in you choose whether it opens one folder or your whole Dropbox.')}</p>
+          <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a></p>
+        {:else if app.status === 'no-app-key'}
+          <p>{t('This copy of XkyMD has no Dropbox app key yet.')}</p>
+          <p class="muted small">{t('Set the Dropbox app key in .env.local (see the README).')}</p>
+          <p class="small welcome-links"><a href="/app/?demo">{t('Try the demo vault')}</a><a href="/">{t('About XkyMD')}</a></p>
+        {:else if app.status === 'error'}
+          <p class="notice error">{app.error}</p>
+          <button class="primary" onclick={() => location.reload()}>{t('Try again')}</button>
+        {/if}
+        <nav class="lang-switch small" aria-label={t('Language')}>
+          {#each LANGS as l (l.value)}
+            <button class="link" aria-pressed={i18n.lang === l.value} onclick={() => setLang(l.value)}>{l.label}</button>
+          {/each}
+        </nav>
+      </div>
     </div>
+    <Footer {report} />
   </div>
+{/if}
+
+{#if reporting}
+  <Report close={() => (reporting = false)} />
 {/if}

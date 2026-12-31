@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import { noteProblem } from '../lib/report'
   import { untrack } from 'svelte'
   import { app } from '../lib/app.svelte'
   import { plural, t } from '../lib/i18n/index.svelte'
@@ -90,6 +91,7 @@
         if (!active) return
         problem = t('Dropbox search did not answer. Try again in a moment.')
         console.error(e)
+        noteProblem(e)
       }
     }, wait)
     return () => {

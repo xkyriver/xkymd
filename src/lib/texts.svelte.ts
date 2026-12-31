@@ -5,6 +5,7 @@
 import { run, TEXTS } from './cache'
 import { needles } from './find'
 import { splitFrontMatter } from './markdown/render'
+import { noteProblem } from './report'
 import { SourceError } from './source'
 import type { Entry, VaultIndex } from './vault/index'
 import { fold, isMarkdown, lower } from './vault/paths'
@@ -125,6 +126,7 @@ export class NoteTexts {
       await (navigator.locks ? navigator.locks.request('xkymd-texts', work) : work())
     } catch (e) {
       console.error(e)
+      noteProblem(e)
     } finally {
       this.busy = false
       this.revision++

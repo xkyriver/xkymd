@@ -2,6 +2,15 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.7.0 (2026-12-31)
+
+- **Report a problem**, in the account menu and at the bottom of every page: it prepares an email that you send yourself, and shows the technical details before they go
+- Privacy policy and terms of use, in English and Portuguese
+- The notice of a new version has a **Not now** button
+- Signing out also forgets which folders were open in the list
+- Dates are DD/MM/YYYY with a 24-hour clock in both languages
+- Animations stop if your device asks for less motion
+
 ## 0.6.1 (2026-12-28)
 
 - Opening the app right after a new version was published could leave the page blank, even after reloading. Reloading now works

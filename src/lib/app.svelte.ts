@@ -5,6 +5,7 @@ import { DropboxSource } from './dropbox/api'
 import { finishSignIn, loadTokens, Session, startSignIn } from './dropbox/auth'
 import { clearKept, keptFiles, loadKeepOffline, readKept, saveKeepOffline, type ReadFile } from './offline'
 import { applyTheme, forgetFolds, loadFoldMode, loadRoot, loadTheme, saveFoldMode, saveRoot, saveTheme, type FoldMode, type Theme } from './settings'
+import { noteProblem } from './report'
 import { SourceError, type Account, type Source } from './source'
 import { NoteTexts } from './texts.svelte'
 import { VaultIndex, vaultMarkers } from './vault/index'
@@ -146,6 +147,7 @@ class AppState {
     try {
       return await readKept(this.source!, { key: `${this.cacheKey}|${lower(path)}`, path, rev }, keptFiles, () => !this.demo && loadKeepOffline())
     } catch (e) {
+      noteProblem(e)
       if (!(e instanceof SourceError && e.kind === 'offline')) throw e
       this.offline = true
       const note = await this.texts.read(path)
@@ -168,6 +170,8 @@ class AppState {
     await clearListings()
     localStorage.removeItem(RECENT_KEY)
     forgetFolds()
+    // The folders open in the tree (ui/Tree.svelte): their names are the user's.
+    localStorage.removeItem('xkymd.tree.open')
     location.assign('/app/')
   }
 
@@ -215,6 +219,7 @@ class AppState {
         })
       }
     } catch (e) {
+      noteProblem(e)
       if (e instanceof SourceError && e.kind === 'offline') this.offline = true
       if (this.status !== 'ready' && e instanceof SourceError && e.kind === 'not-found') {
         // The chosen folder was moved or deleted: ask again.
@@ -231,6 +236,7 @@ class AppState {
   }
 
   fail(e: unknown): void {
+    noteProblem(e)
     if (e instanceof SourceError && e.kind === 'signed-out') {
       // Dropbox ended the session, perhaps because the user removed the app
       // there: do not leave notes behind.

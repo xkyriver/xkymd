@@ -35,8 +35,11 @@ export interface Source {
 /** Errors the UI explains to the user; anything else is unexpected. */
 export class SourceError extends Error {
   readonly kind: 'signed-out' | 'not-found' | 'offline' | 'reset' | 'other'
-  constructor(kind: SourceError['kind'], message: string) {
+  /** What Dropbox answered, when that helps to find the cause. */
+  readonly status?: number
+  constructor(kind: SourceError['kind'], message: string, status?: number) {
     super(message)
     this.kind = kind
+    this.status = status
   }
 }

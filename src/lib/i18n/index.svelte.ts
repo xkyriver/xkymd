@@ -41,7 +41,7 @@ export function setLang(lang: Lang): void {
   }
 }
 
-/** Locale for numbers and dates. */
+/** Locale for numbers and dates: DD/MM/YYYY and 24 hours in both languages. */
 export function locale(): string {
   return i18n.lang === 'pt-PT' ? 'pt-PT' : 'en-GB'
 }
