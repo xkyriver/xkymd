@@ -317,35 +317,124 @@ button:disabled {
   position: absolute;
   right: 0;
   top: calc(100% + 0.5rem);
-  width: 280px;
-  background: var(--surface);
+  width: min(380px, calc(100vw - 2rem));
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 1rem;
+  padding: 0.85rem;
   z-index: 20;
   display: grid;
-  gap: 0.25rem;
+  gap: 1rem;
   max-height: calc(100dvh - var(--topbar) - 1rem);
   overflow: auto;
 }
 
-.popover p {
-  margin: 0;
+.popover h2 {
+  margin: 0 0.25rem 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* One card per subject, one line per setting. */
+
+.group {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  text-align: left;
+  text-decoration: none;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.line:first-child {
+  border-top: 0;
+}
+
+.line:is(a, button):not(:disabled):hover {
+  background: var(--surface-2);
+}
+
+.line:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: var(--radius);
+}
+
+.line-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--muted);
+}
+
+.line-icon:first-child {
+  color: var(--accent);
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
   overflow-wrap: anywhere;
 }
 
-.popover-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-  flex-wrap: wrap;
+/* A tap anywhere on the line reaches its control. */
+.row-text label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
-.popover-foot {
-  margin-top: 0.75rem !important;
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--border);
+.row-state {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.row-state.warn {
+  color: var(--warn);
+}
+
+.line :is(select, input) {
+  position: relative;
+  flex: none;
+}
+
+.line input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.line select {
+  max-width: 60%;
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .sidebar {
@@ -957,24 +1046,6 @@ main {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
-}
-
-.setting {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  font-size: 0.875rem;
-}
-
-.setting select {
-  font: inherit;
-  padding: 0.3rem 0.5rem;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
 }
 
 /* Shown above the page while Dropbox does not answer. */

@@ -6,9 +6,9 @@
   import { searchHref } from './lib/markdown/render'
   import { keepPlace } from './lib/place'
   import { markNewsSeen, unseenNews } from './lib/news'
-  import type { FoldMode, Theme } from './lib/settings'
   import { updates } from './lib/update.svelte'
   import { dirname, lower } from './lib/vault/paths'
+  import AccountMenu from './ui/AccountMenu.svelte'
   import Footer from './ui/Footer.svelte'
   import Home from './ui/Home.svelte'
   import Loading from './ui/Loading.svelte'
@@ -16,10 +16,10 @@
   import Report from './ui/Report.svelte'
   import RootChoice from './ui/RootChoice.svelte'
   import Search from './ui/Search.svelte'
+  import SignOut from './ui/SignOut.svelte'
   import WhatsNew from './ui/WhatsNew.svelte'
   import Tree, { foldFolders, openFolders, setOpen } from './ui/Tree.svelte'
 
-  const VERSION = __APP_VERSION__
   /** No keyboard, most likely: do not offer its shortcuts. */
   const TOUCH = matchMedia('(pointer: coarse)').matches
 
@@ -32,6 +32,7 @@
   let menuOpen = $state(false)
   let accountOpen = $state(false)
   let reporting = $state(false)
+  let signingOut = $state(false)
   let newsOpen = $state(false)
   let newsNotice = $state(unseen.length > 0)
   let account = $state<HTMLElement>()
@@ -144,62 +145,7 @@
           <span class="avatar">{(app.account?.name ?? '?').charAt(0)}</span>
         </button>
         {#if accountOpen}
-          <div class="popover" role="dialog" aria-label={t('Account')}>
-            {#if app.demo}
-              <p><strong>{t('Demo vault')}</strong></p>
-              <p class="muted">{t('built into XkyMD')}</p>
-            {:else}
-              <p><strong>{app.account?.name ?? 'Dropbox'}</strong></p>
-              {#if app.account?.email}<p class="muted">{app.account.email}</p>{/if}
-            {/if}
-            <p class="muted">{t('Opens {root} · read-only', { root: app.root || t('the whole Dropbox') })}</p>
-            <label class="setting">
-              <span>{t('Open notes folded')}</span>
-              <select value={app.foldMode} onchange={(e) => app.setFoldMode(e.currentTarget.value as FoldMode)}>
-                <option value="long">{t('Long notes only')}</option>
-                <option value="always">{t('Always')}</option>
-                <option value="never">{t('Never')}</option>
-              </select>
-            </label>
-            {#if !app.demo}
-              <label class="setting">
-                <span>{t('Keep opened notes to read offline')}</span>
-                <input type="checkbox" checked={app.keepOffline} onchange={(e) => app.setKeepOffline(e.currentTarget.checked)} />
-              </label>
-              <label class="setting">
-                <span>{t('Search inside notes in this browser')}</span>
-                <input type="checkbox" checked={app.texts.on} onchange={(e) => app.setSearchTexts(e.currentTarget.checked)} />
-              </label>
-              {#if app.texts.on}
-                <p class="muted small">{app.texts.busy ? t('Downloading the text of your notes: {done} of {total}', { done: app.texts.done, total: app.texts.total }) : t('{done} of {total} notes ready to search', { done: app.texts.done, total: app.texts.total })}</p>
-              {/if}
-              {#if app.keepOffline || app.texts.on}<p class="muted small">{t('Kept in this browser until you sign out or turn this off.')}</p>{/if}
-            {/if}
-            <label class="setting">
-              <span>{t('Theme')}</span>
-              <select value={app.theme} onchange={(e) => app.setTheme(e.currentTarget.value as Theme)}>
-                <option value="auto">{t('Same as the device')}</option>
-                <option value="light">{t('Light')}</option>
-                <option value="dark">{t('Dark')}</option>
-              </select>
-            </label>
-            <label class="setting">
-              <span>{t('Language')}</span>
-              <select value={i18n.lang} onchange={(e) => setLang(e.currentTarget.value as Lang)}>
-                {#each LANGS as l (l.value)}<option value={l.value}>{l.label}</option>{/each}
-              </select>
-            </label>
-            <div class="popover-actions">
-              <button class="secondary" onclick={() => { accountOpen = false; app.changeRoot() }}>{t('Change folder')}</button>
-              <button class="secondary" onclick={() => { accountOpen = false; app.sync() }} disabled={app.syncing}>
-                {app.syncing ? t('Checking…') : t('Check for changes')}
-              </button>
-              <button class="secondary" onclick={() => app.signOut()}>{app.demo ? t('Leave demo') : t('Sign out')}</button>
-              <button class="secondary" onclick={() => { accountOpen = false; reporting = true }}>{t('Report a problem')}</button>
-              <button class="secondary" onclick={showNews}>{t('What’s new')}</button>
-            </div>
-            <p class="small muted popover-foot"><a href="/">{t('About XkyMD')}</a> · <a href="https://github.com/xkyriver/xkymd/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">{t('Version {version}', { version: VERSION })}</a></p>
-          </div>
+          <AccountMenu report={() => { accountOpen = false; reporting = true }} news={showNews} signOut={() => { accountOpen = false; signingOut = true }} />
         {/if}
       </div>
     </header>
@@ -278,6 +224,10 @@
 
 {#if reporting}
   <Report close={() => (reporting = false)} />
+{/if}
+
+{#if signingOut}
+  <SignOut close={() => (signingOut = false)} />
 {/if}
 
 {#if newsOpen}

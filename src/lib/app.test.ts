@@ -80,6 +80,14 @@ describe('sync', () => {
     expect(app.status).toBe('signed-out')
   })
 
+  it('explains an unexpected error without its technical text', async () => {
+    const { app } = await start()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    app.fail(new TypeError('x is undefined'))
+    expect(app.status).toBe('error')
+    expect(app.error).toMatch(/^XkyMD could not open your notes/)
+  })
+
   it('runs one sync at a time', async () => {
     const { app, cursors } = await start(full)
     await Promise.all([app.sync(), app.sync()])

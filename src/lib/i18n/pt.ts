@@ -16,16 +16,28 @@ export const PT: Record<string, string> = {
   'Long notes only': 'Só notas longas',
   Always: 'Sempre',
   Never: 'Nunca',
-  Theme: 'Tema',
+  Appearance: 'Aparência',
   'Same as the device': 'Igual ao aparelho',
   Light: 'Claro',
   Dark: 'Escuro',
-  Language: 'Idioma',
+  Language: 'Língua',
+  'This device': 'Este aparelho',
+  'Data and account': 'Dados e conta',
+  Help: 'Ajuda',
+  'Dropbox is not answering': 'O Dropbox não responde',
+  'Checked at {time}': 'Verificado às {time}',
+  'Everything that changed, in English': 'Tudo o que mudou, em inglês',
   'Change folder': 'Mudar de pasta',
   'Checking…': 'A verificar…',
   'Check for changes': 'Procurar alterações',
   'Leave demo': 'Sair da demonstração',
   'Sign out': 'Terminar sessão',
+  'Sign out of XkyMD?': 'Terminar a sessão no XkyMD?',
+  'This browser forgets the sign-in, the list of your notes and any notes it kept. That cannot be undone, but your notes stay in Dropbox and you can sign in again.':
+    'Este browser esquece a sessão, a lista das tuas notas e as notas que tenha guardado. Isto não pode ser desfeito, mas as tuas notas continuam no Dropbox e podes voltar a entrar.',
+  'To search in this browser again, the text of your notes has to be downloaded again.':
+    'Para voltares a pesquisar neste browser, é preciso descarregar outra vez o texto das tuas notas.',
+  'Signing out…': 'A terminar sessão…',
 
   // Sign-in and start
   'Reading your notes from Dropbox…': 'A ler as tuas notas do Dropbox…',
@@ -194,13 +206,15 @@ export const PT: Record<string, string> = {
   'Sign in to Dropbox again.': 'Entra de novo no Dropbox.',
   'Could not reach Dropbox. Check your connection.': 'Não foi possível contactar o Dropbox. Verifica a ligação.',
   'That file is no longer in Dropbox.': 'Esse ficheiro já não está no Dropbox.',
-  'Dropbox answered {status}: {text}': 'O Dropbox respondeu {status}: {text}',
+  'Dropbox could not do this. Try again in a moment and, if it keeps happening, report the problem.':
+    'O Dropbox não conseguiu fazer isto. Tenta de novo daqui a pouco e, se continuar a acontecer, reporta o problema.',
+  'XkyMD could not open your notes. Try again and, if it keeps happening, report the problem.':
+    'O XkyMD não conseguiu abrir as tuas notas. Tenta de novo e, se continuar a acontecer, reporta o problema.',
   'There is no folder {root} in this Dropbox.': 'Não existe a pasta {root} neste Dropbox.',
   'XkyMD only opens files inside {root}.': 'O XkyMD só abre ficheiros dentro de {root}.',
   'Dropbox sign-in was cancelled.': 'O início de sessão no Dropbox foi cancelado.',
   'Sign-in did not match this tab. Try again.': 'O início de sessão não corresponde a este separador. Tenta de novo.',
-  'Dropbox refused the sign-in ({status}).': 'O Dropbox recusou o início de sessão ({status}).',
-  'Dropbox token refresh failed ({status}).': 'Não foi possível renovar a sessão do Dropbox ({status}).',
+  'Dropbox did not accept the sign-in. Try to sign in again.': 'O Dropbox não aceitou o início de sessão. Tenta entrar outra vez.',
 
   // Demo
   'Demo vault': 'Vault de demonstração',

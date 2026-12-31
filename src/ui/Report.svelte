@@ -68,11 +68,11 @@
   {/if}
   <p class="small muted">
     {t('If neither opens, send the report to {address} yourself.', { address: SUPPORT })}
-    <button class="link" onclick={copy} disabled={!message.trim()}>{t('Copy report')}</button>
   </p>
   <p class="small report-said" role="status">{said}</p>
   <div class="dialog-actions">
     <button class="secondary" onclick={() => dialog?.close()}>{t('Close')}</button>
+    <button class="secondary" onclick={copy} disabled={!message.trim()}>{t('Copy report')}</button>
     <button class="secondary" onclick={() => email(mailto)} disabled={!message.trim()}>{t('Other email app')}</button>
     <button class="primary" onclick={() => email(gmail)} disabled={!message.trim()}>{t('Open in Gmail')}</button>
   </div>

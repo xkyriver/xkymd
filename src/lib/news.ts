@@ -14,6 +14,17 @@ export interface News {
 
 export const NEWS: News[] = [
   {
+    version: '0.10.0',
+    date: '31/12/2026',
+    items: [
+      {
+        en: 'The account menu is easier to read: settings are grouped by subject, and each one shows how it is set.',
+        'pt-PT': 'O menu da conta lê-se melhor: as opções estão agrupadas por assunto e cada uma mostra como está.',
+      },
+      { en: 'Signing out asks you first.', 'pt-PT': 'Terminar a sessão pede-te confirmação.' },
+    ],
+  },
+  {
     version: '0.9.0',
     date: '31/12/2026',
     items: [

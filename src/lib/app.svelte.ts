@@ -5,6 +5,7 @@ import { DropboxSource } from './dropbox/api'
 import { finishSignIn, loadTokens, Session, startSignIn } from './dropbox/auth'
 import { clearKept, keptFiles, loadKeepOffline, readKept, saveKeepOffline, type ReadFile } from './offline'
 import { applyTheme, forgetFolds, loadFoldMode, loadRoot, loadTheme, saveFoldMode, saveRoot, saveTheme, type FoldMode, type Theme } from './settings'
+import { t } from './i18n/index.svelte'
 import { noteProblem } from './report'
 import { SourceError, type Account, type Source } from './source'
 import { NoteTexts } from './texts.svelte'
@@ -33,6 +34,8 @@ class AppState {
   keepOffline = $state(loadKeepOffline())
   /** Dropbox did not answer last time: what shows may be old. */
   offline = $state(false)
+  /** When Dropbox last said what changed. */
+  checked = $state<Date | null>(null)
   /** The text of every note, to search it in this browser. */
   readonly texts = new NoteTexts()
   index: VaultIndex | null = null
@@ -204,6 +207,7 @@ class AppState {
     try {
       const listing = await this.source.list(this.cursor || undefined)
       this.offline = false
+      this.checked = new Date()
       if (listing.reset || !this.index) this.index = new VaultIndex(this.source.root, listing.changes)
       else this.index.apply(listing.changes)
       const changed = listing.reset || listing.changes.length > 0
@@ -246,7 +250,8 @@ class AppState {
       return
     }
     console.error(e)
-    this.error = e instanceof Error ? e.message : String(e)
+    // Only errors written for the user; the technical ones are in the console.
+    this.error = e instanceof SourceError ? e.message : t('XkyMD could not open your notes. Try again and, if it keeps happening, report the problem.')
     this.status = 'error'
   }
 

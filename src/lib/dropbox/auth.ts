@@ -3,6 +3,7 @@
 // token, so the user signs in once per browser.
 
 import { t } from '../i18n/index.svelte'
+import { SourceError } from '../source'
 
 const AUTHORIZE_URL = 'https://www.dropbox.com/oauth2/authorize'
 const TOKEN_URL = 'https://api.dropboxapi.com/oauth2/token'
@@ -93,8 +94,13 @@ export async function finishSignIn(appKey: string): Promise<Tokens | null> {
   sessionStorage.removeItem(PENDING_KEY)
   const pending = raw ? (JSON.parse(raw) as Pending) : null
   history.replaceState(null, '', location.pathname + (pending?.hash ?? ''))
-  if (error) throw new Error(query.get('error_description') || t('Dropbox sign-in was cancelled.'))
-  if (!pending || query.get('state') !== pending.state) throw new Error(t('Sign-in did not match this tab. Try again.'))
+  if (error === 'access_denied') throw new SourceError('other', t('Dropbox sign-in was cancelled.'))
+  if (error) {
+    // Never on the screen: anyone can write it in a link.
+    console.error(`Dropbox sign-in: ${error}`, query.get('error_description'))
+    throw new SourceError('other', t('Dropbox did not accept the sign-in. Try to sign in again.'))
+  }
+  if (!pending || query.get('state') !== pending.state) throw new SourceError('other', t('Sign-in did not match this tab. Try again.'))
 
   const res = await fetch(TOKEN_URL, {
     method: 'POST',
@@ -105,8 +111,10 @@ export async function finishSignIn(appKey: string): Promise<Tokens | null> {
       client_id: appKey,
       redirect_uri: redirectUri(),
     }),
+  }).catch(() => {
+    throw new SourceError('offline', t('Could not reach Dropbox. Check your connection.'))
   })
-  if (!res.ok) throw new Error(t('Dropbox refused the sign-in ({status}).', { status: res.status }))
+  if (!res.ok) throw new SourceError('other', t('Dropbox did not accept the sign-in. Try to sign in again.'), res.status)
   const body = await res.json()
   const tokens: Tokens = {
     access: body.access_token,
@@ -148,7 +156,7 @@ export class Session {
       saveTokens(null)
       throw new SignedOut()
     }
-    if (!res.ok) throw new Error(t('Dropbox token refresh failed ({status}).', { status: res.status }))
+    if (!res.ok) throw new Error(`Dropbox token refresh failed (${res.status}).`)
     const body = await res.json()
     this.tokens = { ...this.tokens, access: body.access_token, expiresAt: Date.now() + body.expires_in * 1000 }
     saveTokens(this.tokens)

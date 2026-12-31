@@ -112,4 +112,14 @@ describe('DropboxSource', () => {
     answers(json({ error_summary: 'path/not_found/..' }, 409))
     await expect(source.read('/N/a.md')).rejects.toMatchObject({ kind: 'not-found' })
   })
+
+  it('keeps what Dropbox answered out of the message', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    answers(json({ error_summary: 'path/restricted_content/..' }, 409))
+    const error = await new DropboxSource(session, '/N').read('/N/a.md').catch((e) => e)
+    expect(error).toMatchObject({ kind: 'other', status: 409 })
+    expect(error.message).toMatch(/^Dropbox could not do this/)
+    expect(log.mock.calls[0][0]).toContain('restricted_content')
+    log.mockRestore()
+  })
 })

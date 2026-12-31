@@ -2,6 +2,14 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.10.0 (2026-12-31)
+
+- The account menu is grouped by subject, with an icon and the current state of each setting, and larger lines to tap
+- It says when Dropbox was last checked for changes, or that Dropbox is not answering
+- Signing out asks first, and says what this browser forgets
+- Errors say what happened and what to do, without technical text
+- **Copy report** is a button next to the other two
+
 ## 0.9.0 (2026-12-31)
 
 - While notes, folders or a search take a while to load, the app shows phrases that change, so it does not look frozen. They stop as soon as there is an error or no connection

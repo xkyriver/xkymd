@@ -57,6 +57,10 @@ describe('coming back from Dropbox', () => {
     pending()
     history.replaceState(null, '', '/app/?error=access_denied&state=s')
     await expect(finishSignIn('key')).rejects.toThrow('cancelled')
+    // What a link says about the error never reaches the screen.
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    history.replaceState(null, '', '/app/?error=other&error_description=Call+this+number&state=s')
+    await expect(finishSignIn('key')).rejects.toThrow('Dropbox did not accept the sign-in. Try to sign in again.')
   })
 
   it('derives the PKCE challenge as in RFC 7636', async () => {
