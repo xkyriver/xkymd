@@ -1,6 +1,8 @@
 // Tells an open app that a newer one was published: /version.json names the
 // version and build on the site (vite.config.ts writes it).
 
+import { higher } from './version'
+
 const VERSION_FILE = '/version.json'
 const PAGE = '/app/'
 const EVERY = 60 * 60_000
@@ -15,9 +17,7 @@ export interface Published {
 
 /** Whether `a` is newer than `b`: a higher version, or another build of the same one. */
 export function isNewer(a: Published, b: Published): boolean {
-  const [x, y] = [a, b].map((p) => p.version.split('.').map(Number))
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]
-  return a.build !== b.build
+  return a.version === b.version ? a.build !== b.build : higher(a.version, b.version)
 }
 
 export interface Build {

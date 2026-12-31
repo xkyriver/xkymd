@@ -8,7 +8,7 @@
 
 <!-- The same in every XKYRIVER app (docs/DECISIONS.md). -->
 <footer class="app-footer">
-  <span>XkyMD v{__APP_VERSION__} by xkyriver on xion</span>
+  <span>XkyMD v{__APP_VERSION__} by <span class="credit">xkyriver</span> on xion</span>
   <nav aria-label={t('About XkyMD')}>
     <button class="link" onclick={report}>{t('Report a problem')}</button>
     <a href="{pages}/privacy/">{t('Privacy')}</a>

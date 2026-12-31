@@ -2,6 +2,13 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.8.0 (2026-12-31)
+
+- **What's new**, in the account menu, lists the versions in English and Portuguese. After an update the app says once that there is something new
+- Notices stay in view above the note, wherever it is scrolled to
+- In the footer, only the name xkyriver has the color of the app
+- The privacy policy says that problem reports are deleted at most 12 months after the problem is solved
+
 ## 0.7.0 (2026-12-31)
 
 - **Report a problem**, in the account menu and at the bottom of every page: it prepares an email that you send yourself, and shows the technical details before they go

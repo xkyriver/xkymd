@@ -100,7 +100,8 @@ it off, changes folder or signs out, and when Dropbox ends the session.
 The version is the one in `package.json`; the account menu shows it, linked to
 `CHANGELOG.md`. For each release:
 
-1. describe it in `CHANGELOG.md` and set the version with
+1. describe it in `CHANGELOG.md` and, for what people notice, in
+   `src/lib/news.ts` in both languages (not for a patch version), and set the version with
    `npm version <x.y.z> --no-git-tag-version` (a test checks that they match);
 2. commit and push to `main`;
 3. `npm run deploy`. It refuses a version that is not higher than the one on
@@ -113,6 +114,11 @@ reads it when it starts, when the user comes back to it and every hour
 (`src/lib/update.svelte.ts`). If the site has a newer one, and its files
 already answer, it shows a notice with **Update**, which reloads the page, and
 **Not now**. It never reloads on its own.
+
+After an update the app says once that there is something new
+(`src/lib/news.ts`, `src/ui/WhatsNew.svelte`). The last version seen is
+kept as `xkymd.newsSeen`; someone who opens the app for the first time sees no
+notice. A patch version says nothing.
 
 A deploy takes about a minute to reach every Cloudflare server. Until then the
 app may fail to open, and reloading solves it: missing files answer 404 and

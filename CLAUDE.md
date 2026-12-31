@@ -49,5 +49,5 @@ is English or European Portuguese ("tu"): write UI text in English inside
 - Errors go through `noteProblem()` (`src/lib/report.ts`); a problem report
   never has names, content or the text of errors.
 - Each release raises the version in `package.json` and has an entry in
-  `CHANGELOG.md` (README, "Versions and updates").
+  `CHANGELOG.md` and, unless it is a patch, in `src/lib/news.ts` (README, "Versions and updates").
 - The owner deploys (`npm run deploy`); ask before any push or deploy.

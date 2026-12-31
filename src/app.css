@@ -335,7 +335,17 @@ button:disabled {
   display: none;
 }
 
+/* A notice stays above the page, which scrolls. */
+.content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 main {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: auto;
@@ -357,6 +367,10 @@ main {
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.8125rem;
+}
+
+.app-footer .credit {
+  color: var(--accent);
 }
 
 .app-footer nav {
@@ -948,9 +962,7 @@ main {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  margin: 0 0 1rem;
   padding: 0.5rem 0.9rem;
-  border-radius: var(--radius-sm);
   background: var(--accent-soft);
   font-size: 0.875rem;
 }
@@ -1088,9 +1100,9 @@ main {
   gap: 0.5rem;
 }
 
-/* Report a problem */
+/* Report a problem, and what's new */
 
-.report {
+.dialog {
   width: min(560px, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   overflow: auto;
@@ -1101,20 +1113,20 @@ main {
   border-radius: var(--radius);
 }
 
-.report::backdrop {
+.dialog::backdrop {
   background: rgb(0 0 0 / 45%);
 }
 
-.report h2 {
+.dialog h2 {
   margin: 0;
   font-size: 1.25rem;
 }
 
-.report p {
+.dialog p {
   margin: 0.5rem 0 1rem;
 }
 
-.report textarea {
+.dialog textarea {
   display: block;
   width: 100%;
   margin: 0.35rem 0 1rem;
@@ -1133,11 +1145,11 @@ main {
   gap: 0.5rem;
 }
 
-.report summary {
+.dialog summary {
   cursor: pointer;
 }
 
-.report pre {
+.dialog pre {
   margin: 0.5rem 0 0;
   padding: 0.6rem 0.75rem;
   white-space: pre-wrap;
@@ -1146,15 +1158,42 @@ main {
   border-radius: var(--radius-sm);
 }
 
-.report .report-said:empty {
+.dialog .report-said:empty {
   display: none;
 }
 
-.report-actions {
+.dialog-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+
+#news-title:focus {
+  outline: none;
+}
+
+.news h3 {
+  margin: 1.25rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+.news ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+
+.news li {
+  margin: 0.3rem 0;
+}
+
+.news-new {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.75rem;
 }
 
 @media (pointer: coarse) {

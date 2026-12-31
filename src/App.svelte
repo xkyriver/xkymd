@@ -5,6 +5,7 @@
   import { i18n, LANGS, setLang, t, type Lang } from './lib/i18n/index.svelte'
   import { searchHref } from './lib/markdown/render'
   import { keepPlace } from './lib/place'
+  import { markNewsSeen, unseenNews } from './lib/news'
   import type { FoldMode, Theme } from './lib/settings'
   import { updates } from './lib/update.svelte'
   import { dirname, lower } from './lib/vault/paths'
@@ -14,11 +15,15 @@
   import Report from './ui/Report.svelte'
   import RootChoice from './ui/RootChoice.svelte'
   import Search from './ui/Search.svelte'
+  import WhatsNew from './ui/WhatsNew.svelte'
   import Tree, { foldFolders, openFolders, setOpen } from './ui/Tree.svelte'
 
   const VERSION = __APP_VERSION__
   /** No keyboard, most likely: do not offer its shortcuts. */
   const TOUCH = matchMedia('(pointer: coarse)').matches
+
+  // Before the app keeps anything, which would look like an earlier visit.
+  const unseen = unseenNews()
 
   app.start()
 
@@ -26,6 +31,8 @@
   let menuOpen = $state(false)
   let accountOpen = $state(false)
   let reporting = $state(false)
+  let newsOpen = $state(false)
+  let newsNotice = $state(unseen.length > 0)
   let account = $state<HTMLElement>()
   let main = $state<HTMLElement>()
   let sidebar = $state<HTMLElement>()
@@ -39,6 +46,11 @@
     // Not while typing: a space at the end would be lost.
     if (untrack(() => query.trim()) !== asked) query = asked
     menuOpen = false
+  })
+
+  // The notice shows once: from here on this browser has seen it.
+  $effect(() => {
+    if (app.status === 'ready' && newsNotice && !updates.available) markNewsSeen()
   })
 
   // The home and search pages keep their position too; notes do it themselves.
@@ -74,6 +86,12 @@
   }
 
   const report = () => (reporting = true)
+
+  function showNews() {
+    accountOpen = false
+    newsNotice = false
+    newsOpen = true
+  }
 
   function onSearch(event: Event) {
     event.preventDefault()
@@ -177,6 +195,7 @@
               </button>
               <button class="secondary" onclick={() => app.signOut()}>{app.demo ? t('Leave demo') : t('Sign out')}</button>
               <button class="secondary" onclick={() => { accountOpen = false; reporting = true }}>{t('Report a problem')}</button>
+              <button class="secondary" onclick={showNews}>{t('What’s new')}</button>
             </div>
             <p class="small muted popover-foot"><a href="/">{t('About XkyMD')}</a> · <a href="https://github.com/xkyriver/xkymd/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">{t('Version {version}', { version: VERSION })}</a></p>
           </div>
@@ -192,30 +211,37 @@
     </nav>
     <button class="scrim" aria-label={t('Close folders')} tabindex="-1" onclick={() => (menuOpen = false)}></button>
 
-    <main bind:this={main}>
-      <div class="view">
-        {#if updates.available}
-          <div class="update" role="status">
-            <span>{t('A new version is available.')}</span>
-            <span class="update-actions">
-              <button class="secondary" onclick={() => updates.dismiss()}>{t('Not now')}</button>
-              <button class="primary" onclick={() => location.reload()}>{t('Update')}</button>
-            </span>
-          </div>
-        {/if}
-        {#if app.offline && !app.demo}
-          <p class="offline" role="status">{app.keepOffline || app.texts.on ? t('Offline: showing the notes kept in this browser.') : t('Offline: notes cannot be opened until Dropbox answers.')}</p>
-        {/if}
-        {#if router.route.view === 'note'}
-          <Note path={router.route.path} heading={router.route.heading} query={router.route.query} {showFolder} />
-        {:else if router.route.view === 'search'}
-          <Search query={router.route.query} />
-        {:else}
-          <Home {showFolder} />
-        {/if}
-      </div>
-      <Footer {report} />
-    </main>
+    <div class="content">
+      {#if updates.available}
+        <div class="update" role="status">
+          <span>{t('A new version is available.')}</span>
+          <span class="update-actions">
+            <button class="secondary" onclick={() => updates.dismiss()}>{t('Not now')}</button>
+            <button class="primary" onclick={() => location.reload()}>{t('Update')}</button>
+          </span>
+        </div>
+      {:else if newsNotice}
+        <div class="update" role="status">
+          <span>{t('XkyMD was updated.')} <button class="link" onclick={showNews}>{t('What’s new')}</button></span>
+          <button class="icon-button" aria-label={t('Close')} onclick={() => (newsNotice = false)}>×</button>
+        </div>
+      {/if}
+      <main bind:this={main}>
+        <div class="view">
+          {#if app.offline && !app.demo}
+            <p class="offline" role="status">{app.keepOffline || app.texts.on ? t('Offline: showing the notes kept in this browser.') : t('Offline: notes cannot be opened until Dropbox answers.')}</p>
+          {/if}
+          {#if router.route.view === 'note'}
+            <Note path={router.route.path} heading={router.route.heading} query={router.route.query} {showFolder} />
+          {:else if router.route.view === 'search'}
+            <Search query={router.route.query} />
+          {:else}
+            <Home {showFolder} />
+          {/if}
+        </div>
+        <Footer {report} />
+      </main>
+    </div>
   </div>
 {:else}
   <div class="screen">
@@ -252,4 +278,8 @@
 
 {#if reporting}
   <Report close={() => (reporting = false)} />
+{/if}
+
+{#if newsOpen}
+  <WhatsNew {unseen} close={() => (newsOpen = false)} />
 {/if}

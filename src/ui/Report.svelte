@@ -53,7 +53,7 @@
   }
 </script>
 
-<dialog class="report" bind:this={dialog} onclose={close} aria-labelledby="report-title">
+<dialog class="dialog" bind:this={dialog} onclose={close} aria-labelledby="report-title">
   <h2 id="report-title">{t('Report a problem')}</h2>
   <p class="small muted">{t('The report goes by email, from your own address, so we can answer you.')}</p>
   <label for="report-message">{t('What happened, and what were you doing?')}</label>
@@ -71,7 +71,7 @@
     <button class="link" onclick={copy} disabled={!message.trim()}>{t('Copy report')}</button>
   </p>
   <p class="small report-said" role="status">{said}</p>
-  <div class="report-actions">
+  <div class="dialog-actions">
     <button class="secondary" onclick={() => dialog?.close()}>{t('Close')}</button>
     <button class="secondary" onclick={() => email(mailto)} disabled={!message.trim()}>{t('Other email app')}</button>
     <button class="primary" onclick={() => email(gmail)} disabled={!message.trim()}>{t('Open in Gmail')}</button>
