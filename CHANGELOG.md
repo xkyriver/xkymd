@@ -2,6 +2,10 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.11.1 (2027-01-01)
+
+- **Open in Gmail**, when reporting a problem, asks which Google account to use
+
 ## 0.11.0 (2027-01-01)
 
 - **Sign out of Dropbox** is at the end of the account menu, always in view

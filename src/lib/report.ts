@@ -10,7 +10,7 @@ export const SUPPORT = 'support@xkymd.xkyriver.com'
 
 /** Longer mailto: addresses are cut or refused by some mail programs and systems. */
 const MAX_MAILTO = 1900
-/** Gmail refuses addresses much longer than this. */
+/** Google refuses addresses much longer than this. */
 const MAX_GMAIL = 6000
 const MAX_PROBLEMS = 10
 
@@ -83,9 +83,14 @@ export function details(c: Context): string {
 export const compose = (message: string, technical: string | null): string =>
   technical === null ? message.trim() : `${message.trim()}\n\n---\n${technical}`
 
-/** The address of a new Gmail message with the report, or null when it is too long for one. */
+/**
+ * The address of a new Gmail message with the report, or null when it is too
+ * long for one. Google first asks which account to use: Gmail alone would
+ * take the one signed in first.
+ */
 export function gmail(subject: string, body: string): string | null {
-  const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SUPPORT)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  const message = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SUPPORT)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  const url = `https://accounts.google.com/AccountChooser?service=mail&continue=${encodeURIComponent(message)}`
   return url.length <= MAX_GMAIL ? url : null
 }
 

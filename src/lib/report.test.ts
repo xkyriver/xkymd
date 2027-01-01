@@ -48,7 +48,12 @@ describe('problem report', () => {
     expect(compose(' It broke. ', null)).toBe('It broke.')
     const body = compose('It broke.', details(context))
     expect(body).toContain('It broke.\n\n---\nXkyMD 1.2.3')
-    expect(gmail('Hi & bye', body)).toContain(`to=${encodeURIComponent(SUPPORT)}&su=Hi%20%26%20bye&body=It%20broke.`)
+    // Google asks for the account, then opens the message as it was written.
+    const chooser = new URL(gmail('Hi & bye', body)!)
+    expect(chooser.origin + chooser.pathname).toBe('https://accounts.google.com/AccountChooser')
+    const message = new URL(chooser.searchParams.get('continue')!)
+    expect(message.origin).toBe('https://mail.google.com')
+    expect(Object.fromEntries(message.searchParams)).toMatchObject({ to: SUPPORT, su: 'Hi & bye', body })
     expect(mailto('Hi', body)).toContain('It%20broke.%0D%0A%0D%0A---')
   })
 
