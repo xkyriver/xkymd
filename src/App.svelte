@@ -33,7 +33,7 @@
   let accountOpen = $state(false)
   let reporting = $state(false)
   let signingOut = $state(false)
-  let newsOpen = $state(false)
+  let newsOpen = $state<'unseen' | 'all' | null>(null)
   let newsNotice = $state(unseen.length > 0)
   let account = $state<HTMLElement>()
   let main = $state<HTMLElement>()
@@ -48,11 +48,6 @@
     // Not while typing: a space at the end would be lost.
     if (untrack(() => query.trim()) !== asked) query = asked
     menuOpen = false
-  })
-
-  // The notice shows once: from here on this browser has seen it.
-  $effect(() => {
-    if (app.status === 'ready' && newsNotice && !updates.available) markNewsSeen()
   })
 
   // The home and search pages keep their position too; notes do it themselves.
@@ -89,10 +84,16 @@
 
   const report = () => (reporting = true)
 
-  function showNews() {
-    accountOpen = false
+  /** Opening or closing the notice counts as seen; leaving it there does not. */
+  function endNotice() {
     newsNotice = false
-    newsOpen = true
+    markNewsSeen()
+  }
+
+  function showNews(which: 'unseen' | 'all') {
+    accountOpen = false
+    endNotice()
+    newsOpen = which
   }
 
   function onSearch(event: Event) {
@@ -145,7 +146,7 @@
           <span class="avatar">{(app.account?.name ?? '?').charAt(0)}</span>
         </button>
         {#if accountOpen}
-          <AccountMenu report={() => { accountOpen = false; reporting = true }} news={showNews} signOut={() => { accountOpen = false; signingOut = true }} />
+          <AccountMenu report={() => { accountOpen = false; reporting = true }} news={() => showNews('all')} signOut={() => { accountOpen = false; signingOut = true }} />
         {/if}
       </div>
     </header>
@@ -169,8 +170,8 @@
         </div>
       {:else if newsNotice}
         <div class="update" role="status">
-          <span>{t('XkyMD was updated.')} <button class="link" onclick={showNews}>{t('What’s new')}</button></span>
-          <button class="icon-button" aria-label={t('Close')} onclick={() => (newsNotice = false)}>×</button>
+          <span>{t('XkyMD was updated.')} <button class="link" onclick={() => showNews('unseen')}>{t('What’s new')}</button></span>
+          <button class="icon-button" aria-label={t('Close')} onclick={endNotice}>×</button>
         </div>
       {/if}
       <main bind:this={main}>
@@ -231,5 +232,5 @@
 {/if}
 
 {#if newsOpen}
-  <WhatsNew {unseen} close={() => (newsOpen = false)} />
+  <WhatsNew only={newsOpen === 'unseen' ? unseen : null} close={() => (newsOpen = null)} />
 {/if}

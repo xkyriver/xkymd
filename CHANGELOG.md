@@ -2,6 +2,11 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
+## 0.10.1 (2027-01-01)
+
+- After an update, the notice opens only the news you have not seen yet, with **See all** for the rest. The account menu still has the whole list
+- The notice stays until you open or close it, so news are not missed
+
 ## 0.10.0 (2026-12-31)
 
 - The account menu is grouped by subject, with an icon and the current state of each setting, and larger lines to tap

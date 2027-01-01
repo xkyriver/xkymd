@@ -1294,15 +1294,6 @@ main {
   margin: 0.3rem 0;
 }
 
-.news-new {
-  margin-left: 0.5rem;
-  padding: 0.1rem 0.45rem;
-  border-radius: 4px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 0.75rem;
-}
-
 @media (pointer: coarse) {
   .app-footer a,
   .app-footer .link {

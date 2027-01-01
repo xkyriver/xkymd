@@ -178,7 +178,7 @@ export const PT: Record<string, string> = {
   'Not now': 'Agora não',
   'XkyMD was updated.': 'O XkyMD foi atualizado.',
   'What’s new': 'Novidades',
-  New: 'Novo',
+  'See all': 'Ver todas',
 
   // Footer and problem report
   'Report a problem': 'Reportar um problema',

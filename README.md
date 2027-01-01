@@ -115,10 +115,12 @@ reads it when it starts, when the user comes back to it and every hour
 already answer, it shows a notice with **Update**, which reloads the page, and
 **Not now**. It never reloads on its own.
 
-After an update the app says once that there is something new
-(`src/lib/news.ts`, `src/ui/WhatsNew.svelte`). The last version seen is
-kept as `xkymd.newsSeen`; someone who opens the app for the first time sees no
-notice. A patch version says nothing.
+After an update the app says that there is something new (`src/lib/news.ts`,
+`src/ui/WhatsNew.svelte`), until the user opens or closes the notice. It opens
+only the news of the versions after the last one seen, kept as
+`xkymd.newsSeen`; the account menu has the whole list. Someone who opens the
+app for the first time sees no notice, and someone with no version kept sees
+the news of the current one. A patch version says nothing.
 
 A deploy takes about a minute to reach every Cloudflare server. Until then the
 app may fail to open, and reloading solves it: missing files answer 404 and

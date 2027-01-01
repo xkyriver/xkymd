@@ -100,25 +100,27 @@ export const NEWS: News[] = [
   },
 ]
 
-/** The last version whose news this browser showed. */
+/** The last version whose news were seen in this browser. */
 const SEEN_KEY = 'xkymd.newsSeen'
-/** The last version that did not keep it. */
-const BEFORE = '0.7.0'
 
 /** Whether the app was used here before. The landing page only keeps the language. */
 function usedBefore(): boolean {
   return Object.keys(localStorage).some((key) => key.startsWith('xkymd.') && key !== 'xkymd.lang' && key !== SEEN_KEY)
 }
 
-/** What came out since the last time the app was used in this browser; nothing for someone new. */
+/**
+ * What came out after the last version whose news were seen in this browser.
+ * Someone new has nothing to see; someone who used the app before it kept
+ * that version sees the news of the one running, never the whole list.
+ */
 export function unseenNews(news = NEWS, running = __APP_VERSION__): News[] {
   try {
-    let seen = localStorage.getItem(SEEN_KEY)
-    if (!/^\d+\.\d+\.\d+$/.test(seen ?? '')) {
-      seen = usedBefore() ? BEFORE : running
-      if (seen === running) markNewsSeen(running)
-    }
-    return news.filter((n) => higher(n.version, seen!))
+    const seen = localStorage.getItem(SEEN_KEY) ?? ''
+    if (/^\d+\.\d+\.\d+$/.test(seen)) return news.filter((n) => higher(n.version, seen))
+    const current = usedBefore() ? news.filter((n) => n.version === running) : []
+    // From here on this browser has a version to count from.
+    if (!current.length) markNewsSeen(running)
+    return current
   } catch {
     // no storage: it would show every time
     return []

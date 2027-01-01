@@ -18,13 +18,22 @@ describe('news', () => {
     expect(unseen()).toEqual([])
   })
 
-  it('shows what is new to someone who used a version without this list', () => {
+  it('shows only the news of this version to someone with no version kept', () => {
     localStorage.setItem('xkymd.recent', '[]')
-    expect(unseen()).toEqual(['0.10.0', '0.9.0', '0.8.0'])
+    expect(unseen()).toEqual(['0.10.0'])
+    localStorage.setItem('xkymd.newsSeen', 'broken')
+    expect(unseen()).toEqual(['0.10.0'])
   })
 
-  it('shows every version skipped, once', () => {
+  it('says nothing to them after a fix, and counts from there', () => {
+    localStorage.setItem('xkymd.recent', '[]')
+    expect(unseen('0.8.1')).toEqual([])
+    expect(unseen()).toEqual(['0.10.0', '0.9.0'])
+  })
+
+  it('shows every version skipped until they are seen, and never again', () => {
     markNewsSeen('0.8.1')
+    expect(unseen()).toEqual(['0.10.0', '0.9.0'])
     expect(unseen()).toEqual(['0.10.0', '0.9.0'])
     markNewsSeen('0.10.0')
     expect(unseen()).toEqual([])
