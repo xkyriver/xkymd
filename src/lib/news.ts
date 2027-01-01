@@ -14,6 +14,17 @@ export interface News {
 
 export const NEWS: News[] = [
   {
+    version: '0.11.0',
+    date: '01/01/2027',
+    items: [
+      { en: 'Signing out is at the end of the account menu, always in view.', 'pt-PT': 'Terminar a sessão está no fim do menu da conta, sempre à vista.' },
+      {
+        en: 'About, in the account menu: what XkyMD is and who makes it. Privacy, terms and source code are there too.',
+        'pt-PT': 'Sobre, no menu da conta: o que é o XkyMD e quem o faz. A privacidade, os termos e o código-fonte também lá estão.',
+      },
+    ],
+  },
+  {
     version: '0.10.0',
     date: '31/12/2026',
     items: [

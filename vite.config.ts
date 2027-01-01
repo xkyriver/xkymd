@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { loadEnv, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
@@ -13,6 +14,12 @@ function buildId(): string {
   }
 }
 const BUILD = buildId()
+
+/** When this version came out, DD/MM/YYYY, from its title in CHANGELOG.md. */
+function releaseDate(): string {
+  const title = readFileSync('CHANGELOG.md', 'utf8').split('\n').find((line) => line.startsWith(`## ${pkg.version} (`))
+  return title?.match(/(\d{4})-(\d\d)-(\d\d)/)?.slice(1).reverse().join('/') ?? ''
+}
 
 /** Writes /version.json (served with no-store), so an open app can tell that a newer one is out. */
 const versionFile: Plugin = {
@@ -44,6 +51,7 @@ export default defineConfig(({ mode }) => ({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_BUILD__: JSON.stringify(BUILD),
+    __APP_DATE__: JSON.stringify(releaseDate()),
   },
   // Dropbox only accepts registered redirect URIs, so the dev port is fixed.
   server: { port: 5174, strictPort: true },

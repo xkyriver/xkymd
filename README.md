@@ -97,8 +97,8 @@ it off, changes folder or signs out, and when Dropbox ends the session.
 
 ## Versions and updates
 
-The version is the one in `package.json`; the account menu shows it, linked to
-`CHANGELOG.md`. For each release:
+The version is the one in `package.json`; the account menu and its **About** window
+show it, with a link to `CHANGELOG.md`. For each release:
 
 1. describe it in `CHANGELOG.md` and, for what people notice, in
    `src/lib/news.ts` in both languages (not for a patch version), and set the version with
@@ -223,3 +223,6 @@ XkyMD is free software under the [GNU Affero General Public License,
 version 3](LICENSE) (AGPL-3.0-only). If you run a modified version for other
 people, for example on your own website, you must offer them its source
 code under the same license.
+
+The picture of xkyriver (`src/ui/xkyriver.webp`) is not covered by that license:
+it may not be reused without permission. Replace it in your own version.

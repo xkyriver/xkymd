@@ -322,12 +322,33 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 0.85rem;
   z-index: 20;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--topbar) - 1rem);
+  overflow: hidden;
+}
+
+.popover-groups {
   display: grid;
   gap: 1rem;
-  max-height: calc(100dvh - var(--topbar) - 1rem);
+  padding: 0.85rem;
   overflow: auto;
+}
+
+.popover-end {
+  flex: none;
+  padding: 0.7rem 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.popover-end button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 48px;
 }
 
 .popover h2 {
@@ -494,21 +515,17 @@ main {
   font-size: 0.8125rem;
 }
 
-.app-footer .credit {
+.credit {
   color: var(--accent);
 }
 
-.app-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.35rem 1rem;
-}
-
-.app-footer a,
-.app-footer .link {
+.app-footer button {
+  padding: 0;
   color: inherit;
-  font-size: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* Folder tree */
@@ -1276,8 +1293,81 @@ main {
   gap: 0.5rem;
 }
 
+#about-title:focus,
 #news-title:focus {
   outline: none;
+}
+
+/* About: parts from side to side, with the picture between them. */
+
+.dialog.about {
+  width: min(420px, calc(100vw - 2rem));
+  padding: 0;
+}
+
+.about > header,
+.about > section,
+.about > .dialog-actions {
+  padding: 1rem 1.25rem;
+}
+
+.about > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.about p {
+  margin: 0;
+}
+
+.about p + p {
+  margin-top: 0.35rem;
+}
+
+.about-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+  object-position: 48% 12%;
+}
+
+.about .about-made {
+  font-weight: 600;
+}
+
+.about ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.6rem 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.about li {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.about li span {
+  flex: none;
+  width: 1.5rem;
+  text-align: center;
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.about > .dialog-actions {
+  padding-top: 0;
 }
 
 .news h3 {
@@ -1295,8 +1385,7 @@ main {
 }
 
 @media (pointer: coarse) {
-  .app-footer a,
-  .app-footer .link {
+  .app-footer button {
     padding-block: 0.6rem;
   }
 }

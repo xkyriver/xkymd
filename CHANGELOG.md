@@ -2,8 +2,11 @@
 
 Versions follow `major.minor.patch`: minor for something new, patch for fixes.
 
-## 0.10.1 (2027-01-01)
+## 0.11.0 (2027-01-01)
 
+- **Sign out of Dropbox** is at the end of the account menu, always in view
+- **About**, in the account menu: what XkyMD is, its version and date, who makes it, and the links that were at the bottom of every page
+- The bottom of the page has only the signature. Before signing in, it opens About
 - After an update, the notice opens only the news you have not seen yet, with **See all** for the rest. The account menu still has the whole list
 - The notice stays until you open or close it, so news are not missed
 

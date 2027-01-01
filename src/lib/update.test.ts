@@ -115,5 +115,7 @@ describe('updates', () => {
 })
 
 it('has a changelog entry for this version', () => {
-  expect(changelog).toContain(`## ${__APP_VERSION__} (`)
+  // The About window shows its date.
+  expect(__APP_DATE__).toMatch(/^\d\d\/\d\d\/\d{4}$/)
+  expect(changelog).toContain(`## ${__APP_VERSION__} (${__APP_DATE__.split('/').reverse().join('-')})`)
 })

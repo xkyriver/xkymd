@@ -8,6 +8,7 @@
   import { markNewsSeen, unseenNews } from './lib/news'
   import { updates } from './lib/update.svelte'
   import { dirname, lower } from './lib/vault/paths'
+  import About from './ui/About.svelte'
   import AccountMenu from './ui/AccountMenu.svelte'
   import Footer from './ui/Footer.svelte'
   import Home from './ui/Home.svelte'
@@ -33,6 +34,7 @@
   let accountOpen = $state(false)
   let reporting = $state(false)
   let signingOut = $state(false)
+  let aboutOpen = $state(false)
   let newsOpen = $state<'unseen' | 'all' | null>(null)
   let newsNotice = $state(unseen.length > 0)
   let account = $state<HTMLElement>()
@@ -129,7 +131,7 @@
 {#if app.status === 'choose-root'}
   <div class="screen">
     <RootChoice />
-    <Footer {report} />
+    <Footer about={() => (aboutOpen = true)} />
   </div>
 {:else if app.status === 'ready'}
   <div class={['shell', { 'menu-open': menuOpen }]}>
@@ -146,7 +148,7 @@
           <span class="avatar">{(app.account?.name ?? '?').charAt(0)}</span>
         </button>
         {#if accountOpen}
-          <AccountMenu report={() => { accountOpen = false; reporting = true }} news={() => showNews('all')} signOut={() => { accountOpen = false; signingOut = true }} />
+          <AccountMenu report={() => { accountOpen = false; reporting = true }} news={() => showNews('all')} about={() => { accountOpen = false; aboutOpen = true }} signOut={() => { accountOpen = false; signingOut = true }} />
         {/if}
       </div>
     </header>
@@ -187,7 +189,7 @@
             <Home {showFolder} />
           {/if}
         </div>
-        <Footer {report} />
+        <Footer />
       </main>
     </div>
   </div>
@@ -211,6 +213,7 @@
         {:else if app.status === 'error'}
           <p class="notice error">{app.error}</p>
           <button class="primary" onclick={() => location.reload()}>{t('Try again')}</button>
+          <button class="link small" onclick={report}>{t('Report a problem')}</button>
         {/if}
         <nav class="lang-switch small" aria-label={t('Language')}>
           {#each LANGS as l (l.value)}
@@ -219,12 +222,16 @@
         </nav>
       </div>
     </div>
-    <Footer {report} />
+    <Footer about={() => (aboutOpen = true)} />
   </div>
 {/if}
 
 {#if reporting}
   <Report close={() => (reporting = false)} />
+{/if}
+
+{#if aboutOpen}
+  <About report={app.status === 'ready' ? undefined : report} close={() => (aboutOpen = false)} />
 {/if}
 
 {#if signingOut}

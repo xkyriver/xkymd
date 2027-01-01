@@ -1,7 +1,7 @@
 <script lang="ts">
   // One line of a group in the account menu: an icon, a name and how it is
-  // set. It has a control (`children`), opens something (`open` or `href`,
-  // with an arrow), does something (`act`), or only informs.
+  // set. It has a control (`children`), opens something (`open`, with an
+  // arrow), does something (`act`), or only informs.
   import type { Snippet } from 'svelte'
   import Icon, { type IconName } from './Icon.svelte'
 
@@ -14,8 +14,6 @@
     open,
     act,
     disabled = false,
-    href,
-    external = false,
     children,
   }: {
     icon: IconName
@@ -28,8 +26,6 @@
     open?: () => void
     act?: () => void
     disabled?: boolean
-    href?: string
-    external?: boolean
     children?: Snippet
   } = $props()
 </script>
@@ -42,9 +38,7 @@
   </span>
 {/snippet}
 
-{#if href}
-  <a class="line" {href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>{@render text()}<Icon name="next" size={18} /></a>
-{:else if open || act}
+{#if open || act}
   <button class="line" onclick={open ?? act} {disabled}>{@render text()}{#if open}<Icon name="next" size={18} />{/if}</button>
 {:else}
   <div class="line">{@render text()}{@render children?.()}</div>

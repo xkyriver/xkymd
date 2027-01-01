@@ -32,7 +32,8 @@ export const PT: Record<string, string> = {
   'Check for changes': 'Procurar alterações',
   'Leave demo': 'Sair da demonstração',
   'Sign out': 'Terminar sessão',
-  'Sign out of XkyMD?': 'Terminar a sessão no XkyMD?',
+  'Sign out of Dropbox': 'Terminar sessão do Dropbox',
+  'Sign out of Dropbox in XkyMD?': 'Terminar a sessão do Dropbox no XkyMD?',
   'This browser forgets the sign-in, the list of your notes and any notes it kept. That cannot be undone, but your notes stay in Dropbox and you can sign in again.':
     'Este browser esquece a sessão, a lista das tuas notas e as notas que tenha guardado. Isto não pode ser desfeito, mas as tuas notas continuam no Dropbox e podes voltar a entrar.',
   'To search in this browser again, the text of your notes has to be downloaded again.':
@@ -173,6 +174,20 @@ export const PT: Record<string, string> = {
 
   // Version
   'Version {version}': 'Versão {version}',
+
+  // About. The part on xkyriver is the same in every XKYRIVER app.
+  About: 'Sobre',
+  'XkyMD shows the Markdown notes you keep in Dropbox, in any browser, with Obsidian’s links, images and callouts. It only reads them.':
+    'O XkyMD mostra as notas Markdown que tens no Dropbox, em qualquer browser, com os links, as imagens e os callouts do Obsidian. Só as lê.',
+  'How it works': 'Como funciona',
+  'Published on {date}': 'Publicada a {date}',
+  'Made by {name} on xion': 'Feito por {name} em xion',
+  'Anime enthusiast': 'Fã de anime',
+  '2D & 3D artist': 'Arte 2D e 3D',
+  'Systems & DevOps engineer': 'Engenharia de sistemas e DevOps',
+  'Jack of all trades': 'Um pouco de tudo',
+  'Small, free apps with no tracking. Find them all at {site}.': 'Apps pequenas, grátis e sem rastreio. Estão todas em {site}.',
+
   'A new version is available.': 'Há uma versão nova.',
   Update: 'Atualizar',
   'Not now': 'Agora não',

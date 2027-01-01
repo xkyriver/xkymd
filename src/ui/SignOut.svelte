@@ -15,7 +15,7 @@
 </script>
 
 <dialog class="dialog" bind:this={dialog} onclose={close} aria-labelledby="sign-out-title">
-  <h2 id="sign-out-title">{t('Sign out of XkyMD?')}</h2>
+  <h2 id="sign-out-title">{t('Sign out of Dropbox in XkyMD?')}</h2>
   <p>{t('This browser forgets the sign-in, the list of your notes and any notes it kept. That cannot be undone, but your notes stay in Dropbox and you can sign in again.')}</p>
   {#if app.texts.on}<p>{t('To search in this browser again, the text of your notes has to be downloaded again.')}</p>{/if}
   <div class="dialog-actions">
